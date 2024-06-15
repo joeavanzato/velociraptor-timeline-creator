@@ -282,8 +282,10 @@ func SendRecordsToAppropriateBus(logger zerolog.Logger, records []string, record
 		artifact_structs.Process_Windows_Registry_AppCompatCache(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
 	} else if artifactName == "Windows.Network.NetstatEnriched" {
 		artifact_structs.Process_Windows_Network_NetstatEnriched(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
-	} else if artifactName == "Windows.KapeFiles.Targets" && JSONFileName == "All File Metadata.json" {
-		artifact_structs.Process_Windows_KapeFiles_Targets_AllFileMetadata(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
+	} else if artifactName == "Windows.KapeFiles.Targets" {
+		if JSONFileName == "All File Metadata.json" {
+			artifact_structs.Process_Windows_KapeFiles_Targets_AllFileMetadata(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
+		}
 	} else if artifactName == "Windows.Forensics.Timeline" {
 		artifact_structs.Process_Windows_Forensics_Timeline(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
 	} else if artifactName == "Windows.Forensics.SRUM" {
@@ -666,7 +668,8 @@ func SendRecordsToAppropriateBus(logger zerolog.Logger, records []string, record
 		artifact_structs.Process_Windows_Detection_EnvironmentVariables(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
 	} else if artifactName == "Exchange.Windows.Timeline.Prefetch.Improved" {
 		artifact_structs.Process_Exchange_Windows_Timeline_Prefetch_Improved(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
-	} else {
+	} else if arguments["artifactdump"].(bool) {
+		// safety check to ensure we are attempting to actually dump artifacts
 		artifact_structs.Process_Generic_Artifact(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger, genericHeaders)
 	}
 }
