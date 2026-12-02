@@ -52,9 +52,9 @@ https://github.com/joeavanzato/velociraptor-timeline-creator/blob/e913633718b3ed
 
 ### Downloads
 Grab the zip for your system from the latest release:
-* Windows (x64): https://github.com/joeavanzato/velo-timeline-creator/releases/latest/download/velo-timeline-creator-windows-amd64.zip
-* Linux (x64): https://github.com/joeavanzato/velo-timeline-creator/releases/latest/download/velo-timeline-creator-linux-amd64.zip
-* macOS (Apple Silicon): https://github.com/joeavanzato/velo-timeline-creator/releases/latest/download/velo-timeline-creator-darwin-arm64.zip
+* Windows (x64): https://github.com/joeavanzato/velociraptor-timeline-creator/releases/latest/download/velo-timeline-creator-windows-amd64.zip
+* Linux (x64): https://github.com/joeavanzato/velociraptor-timeline-creator/releases/latest/download/velo-timeline-creator-linux-amd64.zip
+* macOS (Apple Silicon): https://github.com/joeavanzato/velociraptor-timeline-creator/releases/latest/download/velo-timeline-creator-darwin-arm64.zip
 
 On Linux/macOS, mark the binary executable after unzipping: `chmod +x velo-timeline-creator`.
 On macOS, the binary is unsigned; clear the download quarantine with `xattr -d com.apple.quarantine velo-timeline-creator`.
