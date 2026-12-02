@@ -19,3 +19,6 @@
 
 # Go workspace file
 go.work
+
+# Cross-compiled binaries from build.ps1
+build/

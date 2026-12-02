@@ -1,6 +1,5 @@
 package helpers
 
-import "C"
 import (
 	"crypto/md5"
 	"encoding/binary"

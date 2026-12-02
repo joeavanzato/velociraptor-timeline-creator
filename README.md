@@ -50,7 +50,17 @@ https://github.com/joeavanzato/velociraptor-timeline-creator/blob/e913633718b3ed
 * If you have an artifact you want to include, open an Issue with the name of the artifact as well as a single event from the resultant JSON (usually from a location like C:\VELODATASTORE\clients\C.*\artifacts\ARTIFACTHERE\SomeFile.JSON)
   * Ideally, you provide me the entire JSON output (sanitized where needed) so I can include it in some parsing tests
 
-Build Link: https://github.com/joeavanzato/velociraptor-timeline-creator/releases/download/pre-release/velo-timeline-creator.zip
+### Downloads
+Grab the zip for your system from the latest release:
+* Windows (x64): https://github.com/joeavanzato/velo-timeline-creator/releases/latest/download/velo-timeline-creator-windows-amd64.zip
+* Linux (x64): https://github.com/joeavanzato/velo-timeline-creator/releases/latest/download/velo-timeline-creator-linux-amd64.zip
+* macOS (Apple Silicon): https://github.com/joeavanzato/velo-timeline-creator/releases/latest/download/velo-timeline-creator-darwin-arm64.zip
+
+On Linux/macOS, mark the binary executable after unzipping: `chmod +x velo-timeline-creator`.
+On macOS, the binary is unsigned; clear the download quarantine with `xattr -d com.apple.quarantine velo-timeline-creator`.
+
+### Building
+Run `.\build.ps1` (PowerShell, Go 1.21+) to cross-compile all three release zips into `build/`.
 
 ### Example Outputs
 
