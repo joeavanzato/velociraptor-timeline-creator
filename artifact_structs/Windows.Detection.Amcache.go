@@ -45,6 +45,7 @@ func Process_Windows_Detection_Amcache(artifactName string, clientIdentifier str
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.KeyMTime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -56,6 +57,6 @@ func Process_Windows_Detection_Amcache(artifactName string, clientIdentifier str
 			SourceFile:       tmp.EntryName,
 			MetaData:         fmt.Sprintf("EntryName: %v, EntryPath: %v, SHA1: %v", tmp.EntryName, tmp.EntryPath, tmp.SHA1),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

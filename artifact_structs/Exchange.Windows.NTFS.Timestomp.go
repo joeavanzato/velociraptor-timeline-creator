@@ -97,6 +97,7 @@ func Process_Exchange_Windows_NTFS_Timestomp(artifactName string, clientIdentifi
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.CreatedTimestamps.Created0X10,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -108,6 +109,6 @@ func Process_Exchange_Windows_NTFS_Timestomp(artifactName string, clientIdentifi
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Magic: %v, FileModified: %v, MFTModified: %v, Accessed: %v", tmp.Magic, tmp.NtfsMetadata.SITimes.FileModifiedTime, tmp.NtfsMetadata.SITimes.MFTModifiedTime, tmp.NtfsMetadata.SITimes.AccessedTime),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

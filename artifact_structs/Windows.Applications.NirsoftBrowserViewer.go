@@ -50,6 +50,7 @@ func Process_Windows_Applications_NirsoftBrowserViewer(artifactName string, clie
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Visited,
+			TimestampDesc:    "Visited",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        fmt.Sprintf("URL Visit (%v)", tmp.WebBrowser),
@@ -61,6 +62,6 @@ func Process_Windows_Applications_NirsoftBrowserViewer(artifactName string, clie
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("Title: %v, Visited From: %v, Visit Count: %v", tmp.Title, tmp.VisitedFrom, tmp.VisitCount),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

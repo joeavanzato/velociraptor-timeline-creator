@@ -38,6 +38,7 @@ func Process_Exchange_Windows_Office_MRU(artifactName string, clientIdentifier s
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Timestamp,
+			TimestampDesc:    "Accessed",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -49,6 +50,6 @@ func Process_Exchange_Windows_Office_MRU(artifactName string, clientIdentifier s
 			SourceFile:       tmp.Path,
 			MetaData:         fmt.Sprintf(""),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

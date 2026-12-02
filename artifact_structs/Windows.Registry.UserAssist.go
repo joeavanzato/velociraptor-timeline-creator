@@ -43,6 +43,7 @@ func Process_Windows_Registry_UserAssist(artifactName string, clientIdentifier s
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastExecution,
+			TimestampDesc:    "Last Executed",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "UserAssist Last Execution",
@@ -54,7 +55,7 @@ func Process_Windows_Registry_UserAssist(artifactName string, clientIdentifier s
 			SourceFile:       tmp.Name,
 			MetaData:         fmt.Sprintf("Number of Executions: %v", tmp.NumberOfExecutions),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 

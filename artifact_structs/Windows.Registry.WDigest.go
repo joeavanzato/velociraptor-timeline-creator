@@ -40,6 +40,7 @@ func Process_Windows_Registry_WDigest(artifactName string, clientIdentifier stri
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastModified,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -51,6 +52,6 @@ func Process_Windows_Registry_WDigest(artifactName string, clientIdentifier stri
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("Path: %v, Value: %v", tmp.KeyPath, tmp.KeyValue),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

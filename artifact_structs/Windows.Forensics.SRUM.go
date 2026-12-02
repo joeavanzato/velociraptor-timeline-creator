@@ -60,6 +60,7 @@ func Process_Windows_Forensics_SRUM_ApplicationResourceUsage(artifactName string
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.TimeStamp,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "SRUM Application Resource Usage Entry",
@@ -71,7 +72,7 @@ func Process_Windows_Forensics_SRUM_ApplicationResourceUsage(artifactName string
 			SourceFile:       tmp.App,
 			MetaData:         fmt.Sprintf("BytesRead: %v, BytesWritten: %v", tmp.ForegroundBytesRead+tmp.BackgroundBytesRead, tmp.ForegroundBytesWritten+tmp.BackgroundBytesWritten),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -109,6 +110,7 @@ func Process_Windows_Forensics_SRUM_ExecutionStats(artifactName string, clientId
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.TimeStamp,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "SRUM Execution Stats Entry",
@@ -120,7 +122,7 @@ func Process_Windows_Forensics_SRUM_ExecutionStats(artifactName string, clientId
 			SourceFile:       tmp.App,
 			MetaData:         fmt.Sprintf("Duration(MS): %v, EndTime: %v, Network Bytes: %v", tmp.DurationMS, tmp.EndTime, tmp.NetworkBytesRaw),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -163,6 +165,7 @@ func Process_Windows_Forensics_SRUM_NetworkUsage(artifactName string, clientIden
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.TimeStamp,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "SRUM Network Usage Entry",
@@ -174,7 +177,7 @@ func Process_Windows_Forensics_SRUM_NetworkUsage(artifactName string, clientIden
 			SourceFile:       tmp.App,
 			MetaData:         fmt.Sprintf("Bytes Sent: %v, Bytes Received: %v", tmp.BytesSent, tmp.BytesRecvd),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -213,6 +216,7 @@ func Process_Windows_Forensics_SRUM_NetworkConnections(artifactName string, clie
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.TimeStamp,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "SRUM Network Connection Entry",
@@ -224,6 +228,6 @@ func Process_Windows_Forensics_SRUM_NetworkConnections(artifactName string, clie
 			SourceFile:       tmp.App,
 			MetaData:         fmt.Sprintf("App: %v, Connected Time: %v", tmp.App, tmp.ConnectedTime),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

@@ -42,6 +42,7 @@ func Process_Windows_Registry_RDP_Servers(artifactName string, clientIdentifier 
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastWriteTime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -53,7 +54,7 @@ func Process_Windows_Registry_RDP_Servers(artifactName string, clientIdentifier 
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("CertHash: %v", tmp.CertHash),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -89,6 +90,7 @@ func Process_Windows_Registry_RDP_Mru(artifactName string, clientIdentifier stri
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastWriteTime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "RDP MRU Entry Modified",
@@ -100,6 +102,6 @@ func Process_Windows_Registry_RDP_Mru(artifactName string, clientIdentifier stri
 			SourceFile:       tmp.HiveName,
 			MetaData:         fmt.Sprintf("SID: %v", tmp.SID),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

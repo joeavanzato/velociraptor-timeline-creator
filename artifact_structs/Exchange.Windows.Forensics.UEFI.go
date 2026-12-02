@@ -303,6 +303,7 @@ func Process_Exchange_Windows_Forensics_UEFI(artifactName string, clientIdentifi
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Mtime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "UEFI Entry Modified",
@@ -314,6 +315,6 @@ func Process_Exchange_Windows_Forensics_UEFI(artifactName string, clientIdentifi
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Imphash: %v, Magic: %v, Ctime: %v, PDB: %v, Imports: %v", tmp.PEInfo.ImpHash, tmp.Magic, tmp.Ctime, tmp.PEInfo.PDB, tmp.PEInfo.Imports),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

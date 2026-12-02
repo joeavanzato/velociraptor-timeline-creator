@@ -83,6 +83,7 @@ func Process_Custom_Windows_MFT(artifactName string, clientIdentifier string, in
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Created0X10,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -94,6 +95,6 @@ func Process_Custom_Windows_MFT(artifactName string, clientIdentifier string, in
 			SourceFile:       fmt.Sprintf("%v\\%v", tmp.ParentPath, tmp.FileName),
 			MetaData:         fmt.Sprintf("LastModified: %v, LastAccess: %v, Timestomped: %v, Copied: %v", tmp.LastModified0X10, tmp.LastAccess0X10, tmp.Timestomped, tmp.Copied),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

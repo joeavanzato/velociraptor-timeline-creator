@@ -40,6 +40,7 @@ func Process_Exchange_Windows_Sys_LoggedInUsers(artifactName string, clientIdent
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.StartTimestamp,
+			TimestampDesc:    "Started",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -51,6 +52,6 @@ func Process_Exchange_Windows_Sys_LoggedInUsers(artifactName string, clientIdent
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("LogonType: %v, Domain: %v, LogonID: %v", tmp.LogonType, tmp.Domain, tmp.LogonID),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

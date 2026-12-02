@@ -41,6 +41,7 @@ func Process_Exchange_Windows_Registry_CapabilityAccessManager(artifactName stri
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastUsedTimeStart,
+			TimestampDesc:    "Started",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -52,6 +53,6 @@ func Process_Exchange_Windows_Registry_CapabilityAccessManager(artifactName stri
 			SourceFile:       tmp.Program,
 			MetaData:         fmt.Sprintf("Accessed: %v", tmp.Accessed),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

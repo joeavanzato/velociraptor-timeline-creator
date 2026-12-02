@@ -48,6 +48,7 @@ func Process_Windows_System_Amcache_InventoryApplicationFile(artifactName string
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastModified,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -59,7 +60,7 @@ func Process_Windows_System_Amcache_InventoryApplicationFile(artifactName string
 			SourceFile:       tmp.Name,
 			MetaData:         fmt.Sprintf("Binary: %v, Product Name: %v, Publisher: %v", tmp.Binary, tmp.ProductName, tmp.Publisher),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -101,6 +102,7 @@ func Process_Windows_Analysis_EvidenceOfExecution_Amcache(artifactName string, c
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.KeyMTime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Amcache Entry Modified",
@@ -112,6 +114,6 @@ func Process_Windows_Analysis_EvidenceOfExecution_Amcache(artifactName string, c
 			SourceFile:       tmp.EntryPath,
 			MetaData:         fmt.Sprintf("Entry Type: %v, Publisher: %v, SHA1: %v", tmp.EntryType, tmp.Publisher, tmp.SHA1),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

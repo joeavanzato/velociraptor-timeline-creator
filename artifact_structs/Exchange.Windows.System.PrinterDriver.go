@@ -347,6 +347,7 @@ func Process_Exchange_Windows_System_PrinterDriver_BinaryCheck(artifactName stri
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.PE.FileHeader.TimeDateStamp,
+			TimestampDesc:    "Compiled",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Print Driver",
@@ -358,7 +359,7 @@ func Process_Exchange_Windows_System_PrinterDriver_BinaryCheck(artifactName stri
 			SourceFile:       tmp.Binary,
 			MetaData:         fmt.Sprintf("MD5: %v", tmp.Hash.MD5),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 

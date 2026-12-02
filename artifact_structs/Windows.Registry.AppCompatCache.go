@@ -39,6 +39,7 @@ func Process_Windows_Registry_AppCompatCache(artifactName string, clientIdentifi
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.ModificationTime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -50,6 +51,6 @@ func Process_Windows_Registry_AppCompatCache(artifactName string, clientIdentifi
 			SourceFile:       tmp.Path,
 			MetaData:         "",
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

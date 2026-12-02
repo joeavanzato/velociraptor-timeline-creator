@@ -40,6 +40,7 @@ func Process_Windows_Registry_PuttyHostKeys(artifactName string, clientIdentifie
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Mtime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -51,6 +52,6 @@ func Process_Windows_Registry_PuttyHostKeys(artifactName string, clientIdentifie
 			SourceFile:       tmp.Key,
 			MetaData:         fmt.Sprintf(""),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

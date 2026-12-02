@@ -20,6 +20,7 @@ type Windows_Forensics_UserAccessLogs_Clients struct {
 	LastAccess            string     `json:"LastAccess"`
 	AuthenticatedUserName string     `json:"AuthenticatedUserName"`
 	Address               string     `json:"Address"`
+	OSPath                string     `json:"_OSPath"`
 }
 
 // Emits two events per client: first seen (InsertDate) and last seen (LastAccess). The database path is left out so
@@ -33,10 +34,10 @@ func Process_Windows_Forensics_UserAccessLogs_Clients(artifactName string, clien
 			continue
 		}
 		events := []struct {
-			when, eventType, meta string
+			when, timestampDesc, eventType, meta string
 		}{
-			{tmp.InsertDate, "UAL First Access", fmt.Sprintf("Role: %v, TenantId: %v", tmp.RoleName, tmp.TenantID)},
-			{tmp.LastAccess, "UAL Last Access", fmt.Sprintf("Role: %v, TenantId: %v, TotalAccesses: %v", tmp.RoleName, tmp.TenantID, tmp.TotalAccesses)},
+			{tmp.InsertDate, "First Seen", "UAL First Access", fmt.Sprintf("Role: %v, TenantId: %v", tmp.RoleName, tmp.TenantID)},
+			{tmp.LastAccess, "Last Seen", "UAL Last Access", fmt.Sprintf("Role: %v, TenantId: %v, TotalAccesses: %v", tmp.RoleName, tmp.TenantID, tmp.TotalAccesses)},
 		}
 		for _, event := range events {
 			timestamp, err := time.Parse(time.RFC3339, event.when)
@@ -45,18 +46,20 @@ func Process_Windows_Forensics_UserAccessLogs_Clients(artifactName string, clien
 			}
 			record := vars.ShallowRecord{
 				Timestamp:        timestamp,
+				TimestampDesc:    event.timestampDesc,
 				Computer:         clientIdentifier,
 				Artifact:         artifactName,
 				EventType:        event.eventType,
 				EventDescription: "",
 				SourceUser:       tmp.AuthenticatedUserName,
-				SourceHost:       tmp.Address,
+				SourceIP:         tmp.Address,
+				EvidencePath:     parentDirectory(tmp.OSPath), // the folder, not the .mdb, so snapshot copies collapse
 				DestinationUser:  "",
 				DestinationHost:  "",
 				SourceFile:       "",
 				MetaData:         event.meta,
 			}
-			outputChannel <- record.StringArray()
+			outputChannel <- withCommonFields(record, line).StringArray()
 		}
 	}
 }
@@ -91,12 +94,12 @@ func Process_Windows_Forensics_UserAccessLogs_SystemIdentity(artifactName string
 		}
 		record := vars.ShallowRecord{
 			Timestamp:        timestamp,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "UAL System Identity Recorded",
 			EventDescription: "",
 			SourceUser:       "",
-			SourceHost:       tmp.SystemDNSHostName,
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       "",
@@ -104,6 +107,6 @@ func Process_Windows_Forensics_UserAccessLogs_SystemIdentity(artifactName string
 				tmp.SystemDNSHostName, tmp.SystemDomainName, tmp.OSMajor, tmp.OSMinor, tmp.OSBuildNumber, tmp.OSSerialNumber, tmp.OSLastBootUpTime,
 				tmp.SystemManufacturer, tmp.SystemProductName, tmp.SystemSerialNumber, tmp.SystemSMBIOSUUID, tmp.MaximumMemory),
 		}
-		outputChannel <- record.StringArray()
+		outputChannel <- withCommonFields(record, line).StringArray()
 	}
 }

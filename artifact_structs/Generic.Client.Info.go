@@ -38,6 +38,7 @@ func Process_Generic_Client_Info_Users(artifactName string, clientIdentifier str
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastLogin,
+			TimestampDesc:    "Last Logon",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "User Last Login",
@@ -49,7 +50,7 @@ func Process_Generic_Client_Info_Users(artifactName string, clientIdentifier str
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("Description: %v", tmp.Description),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 

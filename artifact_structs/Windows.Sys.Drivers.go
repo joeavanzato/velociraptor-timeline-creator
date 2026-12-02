@@ -45,7 +45,7 @@ func (s Windows_Sys_Drivers_SignedDrivers) StringArray() []string {
 	dateComponent := strings.Split(s.DriverDate, ".")[0]
 	parsedTime, terr := time.Parse("20060102150405", dateComponent)
 	if terr != nil {
-		parsedTime = time.Now()
+		parsedTime = time.Time{}
 	}
 	return []string{s.Caption, s.ClassGUID, s.CompatID, s.CreationClassName, s.Description, s.DeviceClass, s.DeviceID,
 		s.DeviceName, s.DevLoader, parsedTime.String(), s.DriverName, s.DriverProviderName, s.DriverVersion, s.FriendlyName,
@@ -71,7 +71,7 @@ func Process_Windows_Sys_Drivers_SignedDrivers(artifactName string, clientIdenti
 		dateComponent := strings.Split(tmp.DriverDate, ".")[0]
 		parsedTime, terr := time.Parse("20060102150405", dateComponent)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 		if arguments["artifactdump"].(bool) {
 			helpers.BuildAndSendArtifactRecord(parsedTime.String(), clientIdentifier, "", tmp.StringArray(), outputChannel)
@@ -79,6 +79,7 @@ func Process_Windows_Sys_Drivers_SignedDrivers(artifactName string, clientIdenti
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Compiled",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -90,7 +91,7 @@ func Process_Windows_Sys_Drivers_SignedDrivers(artifactName string, clientIdenti
 			SourceFile:       tmp.InfName,
 			MetaData:         fmt.Sprintf("Description: %v, DeviceClass: %v, DeviceName: %v, ProviderName: %v, Version: %v", tmp.Description, tmp.DeviceClass, tmp.DeviceName, tmp.DriverProviderName, tmp.DriverVersion),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -142,7 +143,7 @@ func (s Windows_Sys_Drivers_RunningDrivers) StringArray() []string {
 	dateComponent := strings.Split(s.InstallDate, ".")[0]
 	parsedTime, terr := time.Parse("20060102150405", dateComponent)
 	if terr != nil {
-		parsedTime = time.Now()
+		parsedTime = time.Time{}
 	}
 	return []string{strconv.FormatBool(s.AcceptPause), strconv.FormatBool(s.AcceptStop), s.Caption, s.CreationClassName,
 		s.Description, strconv.FormatBool(s.DesktopInteract), s.DisplayName, s.ErrorControl, strconv.Itoa(s.ExitCode),
@@ -177,7 +178,7 @@ func Process_Windows_Sys_Drivers_RunningDrivers(artifactName string, clientIdent
 		dateComponent := strings.Split(tmp.InstallDate, ".")[0]
 		parsedTime, terr := time.Parse("20060102150405", dateComponent)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 		if arguments["artifactdump"].(bool) {
 			helpers.BuildAndSendArtifactRecord(parsedTime.String(), clientIdentifier, tmp.SystemName, tmp.StringArray(), outputChannel)
@@ -185,17 +186,17 @@ func Process_Windows_Sys_Drivers_RunningDrivers(artifactName string, clientIdent
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Installed",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Running Driver Installed",
 			EventDescription: "Driver Install (Date Often Missing)",
 			SourceUser:       "",
-			SourceHost:       tmp.SystemName,
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       tmp.PathName,
 			MetaData:         fmt.Sprintf("Description: %v, MD5: %v, DisplayName: %v, Started: %v, DesktopInteract: %v", tmp.Description, tmp.Hashes.MD5, tmp.DisplayName, tmp.Started, tmp.DesktopInteract),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

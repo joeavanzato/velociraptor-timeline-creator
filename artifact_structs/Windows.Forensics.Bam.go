@@ -38,6 +38,7 @@ func Process_Windows_Forensics_Bam(artifactName string, clientIdentifier string,
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.BamTime,
+			TimestampDesc:    "Last Executed",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -49,6 +50,6 @@ func Process_Windows_Forensics_Bam(artifactName string, clientIdentifier string,
 			SourceFile:       tmp.Binary,
 			MetaData:         fmt.Sprintf(""),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

@@ -65,6 +65,7 @@ func Process_DetectRaptor_Windows_Detection_MFT(artifactName string, clientIdent
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.SITimestamps.Created0X10,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Detection.Name,
@@ -76,7 +77,7 @@ func Process_DetectRaptor_Windows_Detection_MFT(artifactName string, clientIdent
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("InUse: %v", tmp.InUse),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -137,6 +138,7 @@ func Process_DetectRaptor_Generic_Detection_WebshellYara(artifactName string, cl
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Ctime,
+			TimestampDesc:    "Entry Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Rule,
@@ -148,7 +150,7 @@ func Process_DetectRaptor_Generic_Detection_WebshellYara(artifactName string, cl
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("YaraString: %v, MD5: %v, MetaDescription: %v, Mtime: %v", tmp.YaraString, tmp.HitContext.Md5, tmp.Meta.Description, tmp.Mtime),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -193,6 +195,7 @@ func Process_DetectRaptor_Windows_Detection_Amcache(artifactName string, clientI
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.KeyMTime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Detection.Name,
@@ -204,7 +207,7 @@ func Process_DetectRaptor_Windows_Detection_Amcache(artifactName string, clientI
 			SourceFile:       tmp.EntryPath,
 			MetaData:         fmt.Sprintf("Publisher: %v, SHA1: %v", tmp.Publisher, tmp.SHA1),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -248,6 +251,7 @@ func Process_DetectRaptor_Windows_Detection_Applications(artifactName string, cl
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.KeyLastWriteTimestamp,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Category,
@@ -259,7 +263,7 @@ func Process_DetectRaptor_Windows_Detection_Applications(artifactName string, cl
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("InstallDate: %v, InstallSource: %v, DisplayName: %v, InstallLocation: %v", tmp.InstallDate, tmp.InstallSource, tmp.DisplayName, tmp.InstallLocation),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -314,6 +318,7 @@ func Process_DetectRaptor_Windows_Detection_BinaryRename(artifactName string, cl
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Mtime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "",
@@ -325,7 +330,7 @@ func Process_DetectRaptor_Windows_Detection_BinaryRename(artifactName string, cl
 			SourceFile:       tmp.VersionInformation.OriginalFilename,
 			MetaData:         fmt.Sprintf("ProductName: %v, CompanyName: %v, SHA1: %v", tmp.VersionInformation.ProductName, tmp.VersionInformation.CompanyName, tmp.Hash.SHA1),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -365,6 +370,7 @@ func Process_DetectRaptor_Windows_Detection_Webhistory(artifactName string, clie
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.VisitTime,
+			TimestampDesc:    "Visited",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Category,
@@ -376,7 +382,7 @@ func Process_DetectRaptor_Windows_Detection_Webhistory(artifactName string, clie
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("Title: %v, Domain: %v, BrowserArtifact: %v", tmp.Title, tmp.Domain, tmp.BrowserArtifact),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -440,18 +446,18 @@ func Process_DetectRaptor_Windows_Detection_Evtx(artifactName string, clientIden
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.EventTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Detection.Name,
 			EventDescription: "",
 			SourceUser:       tmp.Username,
-			SourceHost:       tmp.Computer,
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("EventID: %v, Message: %v", tmp.EventID, tmp.Message),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -498,6 +504,7 @@ func Process_DetectRaptor_Windows_Detection_PowerShell_ISEAutoSave(artifactName 
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.FileInfo.Mtime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Detection.Name,
@@ -509,7 +516,7 @@ func Process_DetectRaptor_Windows_Detection_PowerShell_ISEAutoSave(artifactName 
 			SourceFile:       tmp.FileInfo.OSPath,
 			MetaData:         fmt.Sprintf("HitString: %v, Ctime: %v", tmp.Detection.HitString, tmp.FileInfo.Ctime),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -552,6 +559,7 @@ func Process_DetectRaptor_Windows_Detection_PowerShell_PSReadline(artifactName s
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.FileInfo.Mtime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.RuleName,
@@ -563,7 +571,7 @@ func Process_DetectRaptor_Windows_Detection_PowerShell_PSReadline(artifactName s
 			SourceFile:       tmp.FileInfo.FullPath,
 			MetaData:         fmt.Sprintf("Regex: %v, Line: %v", tmp.RuleRegex, tmp.Line),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -615,6 +623,7 @@ func Process_DetectRaptor_Windows_Detection_ZoneIdentifier(artifactName string, 
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.HostTimestampsSI.Mtime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Category,
@@ -626,7 +635,7 @@ func Process_DetectRaptor_Windows_Detection_ZoneIdentifier(artifactName string, 
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("ADSName: %v, Ctime: %v, ZoneID: %v, URLDomain: %v", tmp.AdsName, tmp.HostTimestampsSI.Ctime, tmp.AdsContent.ZoneID, tmp.AdsContent.URLDomain),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -694,6 +703,7 @@ func Process_DetectRaptor_Windows_Detection_HijackLibsEnv_SuspiciousDLLPath(arti
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.TimestampsSI.LastModified0X10,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Suspicious DLL Location",
@@ -705,7 +715,7 @@ func Process_DetectRaptor_Windows_Detection_HijackLibsEnv_SuspiciousDLLPath(arti
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("SI_Created: %v, DllInfo: %v, ExeSHA256: %v, Expected Location: %v, Exe Path: %v", tmp.TimestampsSI.Created0X10, tmp.DllInfo, tmp.HijackLib.ExecutableSHA256, tmp.HijackLib.ExpectedLocation, tmp.HijackLib.ExecutablePath),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -1025,6 +1035,7 @@ func Process_DetectRaptor_Windows_Detection_HijackLibsMFT(artifactName string, c
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.TimestampsSI.LastModified0X10,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Suspicious DLL Location",
@@ -1036,7 +1047,7 @@ func Process_DetectRaptor_Windows_Detection_HijackLibsMFT(artifactName string, c
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("SI_Created: %v, DllInfo: %v, SHA256: %v, Expected Location: %v, Exe Path: %v", tmp.TimestampsSI.Created0X10, tmp.DllInfo, tmp.HijackLibInfo.ExecutableSHA256, tmp.HijackLibInfo.ExpectedLocation, tmp.HijackLibInfo.ExecutablePath),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -1080,6 +1091,7 @@ func Process_DetectRaptor_Windows_Detection_LolDriversVulnerable(artifactName st
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.KeyMTime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Category,
@@ -1091,7 +1103,7 @@ func Process_DetectRaptor_Windows_Detection_LolDriversVulnerable(artifactName st
 			SourceFile:       tmp.Name,
 			MetaData:         fmt.Sprintf("LolDriversUrl: %v, Usecase: %v, SHA1: %v", tmp.LolDriversURL, tmp.Usecase, tmp.SHA1),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -1133,6 +1145,7 @@ func Process_DetectRaptor_Windows_Detection_NamedPipes(artifactName string, clie
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.EventTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Detection,
@@ -1144,6 +1157,6 @@ func Process_DetectRaptor_Windows_Detection_NamedPipes(artifactName string, clie
 			SourceFile:       tmp.Exe,
 			MetaData:         fmt.Sprintf("PipeName: %v, ProcName: %v, PipeRegex: %v, Reference: %v, Type: %v, ProcPid: %v", tmp.PipeName, tmp.ProcName, tmp.Regex.PipeRegex, tmp.Reference, tmp.Type, tmp.ProcPid),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

@@ -40,6 +40,7 @@ func Process_Exchange_Windows_Registry_BackupRestore(artifactName string, client
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.ModTime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -51,6 +52,6 @@ func Process_Exchange_Windows_Registry_BackupRestore(artifactName string, client
 			SourceFile:       fmt.Sprint(tmp.KeyValue),
 			MetaData:         fmt.Sprintf("Name: %v, FullPath: %v", tmp.KeyName, tmp.FullPath),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

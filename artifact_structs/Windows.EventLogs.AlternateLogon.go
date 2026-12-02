@@ -44,17 +44,19 @@ func Process_Windows_EventLogs_AlternateLogon(artifactName string, clientIdentif
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.EventTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
 			EventDescription: "",
 			SourceUser:       tmp.SubjectUserName,
-			SourceHost:       fmt.Sprintf("%v:%v", tmp.IPAddress, tmp.Port),
+			SourceIP:         tmp.IPAddress,
+			SourcePort:       tmp.Port,
 			DestinationUser:  tmp.TargetUserName,
 			DestinationHost:  "",
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("ProcessName: %v", tmp.ProcessName),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

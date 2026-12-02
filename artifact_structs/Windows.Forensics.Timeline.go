@@ -33,12 +33,14 @@ func Process_Windows_Forensics_Timeline(artifactName string, clientIdentifier st
 			logger.Error().Msg(err.Error())
 			continue
 		}
-		timeField := time.Now()
+		timeField := time.Time{}
 		i, err := strconv.ParseInt(strconv.Itoa(tmp.LastExecutionTS), 10, 64)
 		tmpUnix := time.Unix(i, 0)
 		timeField = time.Unix(i, 0)
+		timestampDesc := "Last Executed"
 		if i == 0 {
 			timeField = tmp.LastModifiedTime
+			timestampDesc = "Modified"
 		}
 		if arguments["artifactdump"].(bool) {
 			helpers.BuildAndSendArtifactRecord(timeField.String(), clientIdentifier, "", tmp.StringArray(), outputChannel)
@@ -46,6 +48,7 @@ func Process_Windows_Forensics_Timeline(artifactName string, clientIdentifier st
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        timeField,
+			TimestampDesc:    timestampDesc,
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -57,6 +60,6 @@ func Process_Windows_Forensics_Timeline(artifactName string, clientIdentifier st
 			SourceFile:       tmp.Application,
 			MetaData:         fmt.Sprintf("LastModified: %v, LastExecuted: %v", tmp.LastModifiedTime, tmpUnix),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

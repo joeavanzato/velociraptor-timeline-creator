@@ -37,6 +37,7 @@ func Process_Windows_Forensics_SAM_CreateTimes(artifactName string, clientIdenti
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.CreatedTime,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "User Account Created (SAM)",
@@ -48,7 +49,7 @@ func Process_Windows_Forensics_SAM_CreateTimes(artifactName string, clientIdenti
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf(""),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -108,6 +109,7 @@ func Process_Windows_Forensics_SAM_Parsed(artifactName string, clientIdentifier 
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.ParsedF.LastLoginDate,
+			TimestampDesc:    "Last Logon",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Last User Login (SAM)",
@@ -119,6 +121,6 @@ func Process_Windows_Forensics_SAM_Parsed(artifactName string, clientIdentifier 
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("AccountType: %v, RID: %v, LoginCount: %v, FailedLoginCount: %v, Password Reset Date: %v", tmp.ParsedV.AccountType, tmp.ParsedF.RID, tmp.ParsedF.LoginCount, tmp.ParsedF.FailedLoginCount, tmp.ParsedF.PasswordResetDate),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

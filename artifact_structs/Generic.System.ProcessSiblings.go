@@ -45,6 +45,7 @@ func Process_Generic_System_ProcessSiblings(artifactName string, clientIdentifie
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.StartTime,
+			TimestampDesc:    "Started",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -56,7 +57,7 @@ func Process_Generic_System_ProcessSiblings(artifactName string, clientIdentifie
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("CommandLine: %v, Name: %v, PID: %v", tmp.CommandLine, tmp.Name, tmp.Pid),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 
 	}
 }

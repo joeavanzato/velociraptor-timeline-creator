@@ -60,7 +60,7 @@ func Process_Exchange_Windows_Applications_DefenderDHParser(artifactName string,
 		}
 		parsedTime, timeErr := time.Parse("01-02-2006 15:04:05", tmp.Detection.ThreatTrackingStartTime)
 		if timeErr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -69,6 +69,7 @@ func Process_Exchange_Windows_Applications_DefenderDHParser(artifactName string,
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Detected",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -80,6 +81,6 @@ func Process_Exchange_Windows_Applications_DefenderDHParser(artifactName string,
 			SourceFile:       tmp.Detection.File,
 			MetaData:         fmt.Sprintf("MD5: %v, SpawningProcess: %v, Trojan: %v", tmp.Detection.ThreatTrackingMD5, tmp.Detection.SpawningProcessName, tmp.Detection.Trojan),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

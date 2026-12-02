@@ -41,6 +41,7 @@ func Process_Windows_Registry_RecentDocs(artifactName string, clientIdentifier s
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastWriteTime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Recent Docs Entry Written",
@@ -52,6 +53,6 @@ func Process_Windows_Registry_RecentDocs(artifactName string, clientIdentifier s
 			SourceFile:       fmt.Sprint(tmp.MruEntries),
 			MetaData:         fmt.Sprintf("Type: %v", tmp.Type),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

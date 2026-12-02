@@ -45,6 +45,7 @@ func Process_Exchange_Windows_Forensics_Clipboard(artifactName string, clientIde
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.CreatedTime,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -56,6 +57,6 @@ func Process_Exchange_Windows_Forensics_Clipboard(artifactName string, clientIde
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("Payload: %v, ClipboardPayload: %v, LastModified: %v, Path: %v", tmp.Payload, tmp.ClipboardPayload, tmp.LastModifiedTime, tmp.Path),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

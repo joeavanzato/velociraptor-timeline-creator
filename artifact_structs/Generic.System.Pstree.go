@@ -147,6 +147,7 @@ func Process_Generic_System_Pstree(artifactName string, clientIdentifier string,
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.StartTime,
+			TimestampDesc:    "Started",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -158,6 +159,6 @@ func Process_Generic_System_Pstree(artifactName string, clientIdentifier string,
 			SourceFile:       tmp.Exe,
 			MetaData:         fmt.Sprintf("CommandLine: %v, CallChain: %v", tmp.CommandLine, tmp.CallChain),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

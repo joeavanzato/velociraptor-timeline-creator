@@ -39,6 +39,7 @@ func Process_Exchange_Windows_Registry_NetshHelperDLLs(artifactName string, clie
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Modified,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -50,6 +51,6 @@ func Process_Exchange_Windows_Registry_NetshHelperDLLs(artifactName string, clie
 			SourceFile:       tmp.HelperDLL,
 			MetaData:         fmt.Sprintf("Path: %v", tmp.FullPath),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

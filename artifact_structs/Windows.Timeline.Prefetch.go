@@ -52,18 +52,18 @@ func Process_Windows_Timeline_Prefetch(artifactName string, clientIdentifier str
 		}
 
 		tmp2 := vars.ShallowRecord{
-			Timestamp:        tmp.PrefetchMtime,
+			Timestamp:        tmp.EventTime, // one row per run time (plus a Btime row) - not the prefetch file mtime
+			TimestampDesc:    prefetchTimestampDesc(tmp.Message),
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
 			EventDescription: "",
 			SourceUser:       "",
-			SourceHost:       tmp.Hostname,
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       tmp.FileName,
 			MetaData:         fmt.Sprintf("Created Date: %v, Message: %v", tmp.PrefetchCtime, tmp.Message),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

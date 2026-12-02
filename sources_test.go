@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/joeavanzato/velo-timeline-creator/artifact_structs"
+	"github.com/joeavanzato/velo-timeline-creator/vars"
 	"github.com/rs/zerolog"
 )
 
@@ -168,7 +169,7 @@ func TestWindowsInfoNetworkInfoObjectOrList(t *testing.T) {
 func runParser(t *testing.T, parse func(string, string, []string, chan<- []string, map[string]any, zerolog.Logger), artifact string, lines ...string) [][]string {
 	t.Helper()
 	out := make(chan []string, 16)
-	parse(artifact, "HOST1", lines, out, map[string]any{"artifactdump": false}, zerolog.Nop())
+	parse(artifact, "HOST1", lines, out, map[string]any{"artifactdump": false, "mftlight": false, "mftfull": true}, zerolog.Nop())
 	close(out)
 	rows := make([][]string, 0)
 	for row := range out {
@@ -177,29 +178,111 @@ func runParser(t *testing.T, parse func(string, string, []string, chan<- []strin
 	return rows
 }
 
-// Super-timeline columns: 0 Timestamp, 3 EventType, 4 Description, 5 SourceUser, 6 SourceHost, 7 DestUser, 8 DestHost, 9 SourceFile, 10 Metadata
+// expectColumns checks super-timeline cells by header name; a "~" prefix means "contains".
+func expectColumns(t *testing.T, label string, row []string, want map[string]string) {
+	t.Helper()
+	index := map[string]int{}
+	for i, h := range vars.BaseHeaders {
+		index[h] = i
+	}
+	if len(row) != len(vars.BaseHeaders) {
+		t.Fatalf("%s: row has %d cells, header has %d: %q", label, len(row), len(vars.BaseHeaders), row)
+	}
+	for column, value := range want {
+		i, ok := index[column]
+		if !ok {
+			t.Fatalf("%s: unknown column %q", label, column)
+		}
+		if contains, isContains := strings.CutPrefix(value, "~"); isContains {
+			if !strings.Contains(row[i], contains) {
+				t.Errorf("%s: %s = %q, want it to contain %q", label, column, row[i], contains)
+			}
+		} else if row[i] != value {
+			t.Errorf("%s: %s = %q, want %q", label, column, row[i], value)
+		}
+	}
+}
+
 func TestNewTimelineParsers(t *testing.T) {
 	explicit := runParser(t, artifact_structs.Process_Windows_EventLogs_ExplicitLogon, "Windows.EventLogs.ExplicitLogon",
-		`{"EventTime":"2025-02-24T05:48:32Z","EventID":4648,"EventRecordID":165858490,"SubjectUserName":"HOST1$","SubjectDomainName":"EU","TargetUserName":"svc","TargetDomainName":"EU.LOCAL","TargetServerName":"dc1","ProcessName":"C:\\x.exe","EventData":{"IpAddress":"-","IpPort":"-"}}`)
-	if len(explicit) != 1 || explicit[0][5] != `EU\HOST1$` || explicit[0][6] != "" || explicit[0][7] != `EU.LOCAL\svc` || !strings.Contains(explicit[0][10], "EventRecordID: 165858490") {
-		t.Errorf("ExplicitLogon row: %q", explicit)
+		`{"EventTime":"2025-02-24T05:48:32Z","EventID":4648,"EventRecordID":165858490,"SubjectUserName":"HOST1$","SubjectDomainName":"EU","TargetUserName":"svc","TargetDomainName":"EU.LOCAL","TargetServerName":"dc1","ProcessName":"C:\\x.exe","EventData":{"IpAddress":"-","IpPort":"-","ProcessId":"0x2a4","SubjectLogonId":"0x3e7"},"OSPath":"C:\\Windows\\System32\\winevt\\Logs\\Security.evtx"}`)
+	if len(explicit) != 1 {
+		t.Fatalf("ExplicitLogon rows: %q", explicit)
 	}
+	expectColumns(t, "ExplicitLogon", explicit[0], map[string]string{
+		"Timestamp": "2025-02-24T05:48:32.0000000Z", "Timestamp Description": "Event Logged", "Event ID": "4648",
+		"Source User": `EU\HOST1$`, "Source IP": "", "Source Port": "", "Destination User": `EU.LOCAL\svc`, "Destination Host": "dc1",
+		"Process Path": `C:\x.exe`, "PID": "0x2a4", "Logon ID": "0x3e7", "Evidence Path": `~Security.evtx`, "Metadata": "~EventRecordID: 165858490"})
 
 	tasks := runParser(t, artifact_structs.Process_Windows_EventLogs_ScheduledTasks, "Windows.EventLogs.ScheduledTasks",
 		`{"EventTime":"2025-02-11T14:14:51Z","Channel":"Microsoft-Windows-TaskScheduler/Operational","EventID":201,"EventRecordID":720035,"UserName":"N/A","TaskName":"\\T1","Message":"Task Scheduler successfully completed task\r\nmore","TaskAction":"N/A","EventData":{"UserContext":"EU\\bob","ResultCode":2147750687}}`,
-		`{"EventTime":"2025-02-11T14:14:52Z","Channel":"x","EventID":999,"EventRecordID":1,"UserName":"N/A","TaskName":"\\T2","Message":"m","TaskAction":"N/A","EventData":{}}`)
-	if len(tasks) != 2 || tasks[0][3] != "Action Completed (201)" || tasks[0][4] != "Task Scheduler successfully completed task" || tasks[0][5] != `EU\bob` ||
-		tasks[0][9] != `\T1` || !strings.Contains(tasks[0][10], "ResultCode: 2147750687") || !strings.Contains(tasks[0][10], "EventRecordID: 720035") || tasks[1][3] != "Scheduled Task Event (999)" {
-		t.Errorf("ScheduledTasks rows: %q", tasks)
+		`{"EventTime":"2025-02-11T14:14:52Z","Channel":"x","EventID":129,"EventRecordID":1,"UserName":"N/A","TaskName":"\\T2","Message":"m","TaskAction":"N/A","EventData":{"Path":"taskhostw.exe","ProcessID":27500}}`)
+	if len(tasks) != 2 {
+		t.Fatalf("ScheduledTasks rows: %q", tasks)
 	}
+	expectColumns(t, "ScheduledTasks 201", tasks[0], map[string]string{
+		"Event Type": "Action Completed (201)", "Event ID": "201", "Channel": "Microsoft-Windows-TaskScheduler/Operational",
+		"Event Description": "Task Scheduler successfully completed task", "Source User": `EU\bob`, "Source File": `\T1`,
+		"Metadata": "~ResultCode: 2147750687"})
+	expectColumns(t, "ScheduledTasks 129", tasks[1], map[string]string{"Event Type": "Task Process Created (129)", "Process Path": "taskhostw.exe", "PID": "27500"})
 
 	ual := runParser(t, artifact_structs.Process_Windows_Forensics_UserAccessLogs_Clients, "Windows.Forensics.UserAccessLogs",
 		`{"RoleName":"File Server","TenantId":"{t}","TotalAccesses":79061,"InsertDate":"2025-01-01T00:00:02Z","LastAccess":"2025-02-24T10:26:54Z","AuthenticatedUserName":"eu\\bob","Address":"10.0.0.5"}`,
 		`{"RoleName":"DHCP Server","TenantId":"{t}","TotalAccesses":3,"InsertDate":"2025-01-02T00:00:00Z","LastAccess":"","AuthenticatedUserName":"","Address":"10.0.0.6"}`)
-	if len(ual) != 3 || ual[0][3] != "UAL First Access" || strings.Contains(ual[0][10], "TotalAccesses") || ual[1][3] != "UAL Last Access" ||
-		!strings.Contains(ual[1][10], "TotalAccesses: 79061") || ual[1][5] != `eu\bob` || ual[1][6] != "10.0.0.5" || ual[2][3] != "UAL First Access" {
-		t.Errorf("UAL rows: %q", ual)
+	if len(ual) != 3 {
+		t.Fatalf("UAL rows: %q", ual)
 	}
+	expectColumns(t, "UAL first", ual[0], map[string]string{"Event Type": "UAL First Access", "Timestamp Description": "First Seen", "Source IP": "10.0.0.5", "Source Host": ""})
+	expectColumns(t, "UAL last", ual[1], map[string]string{"Event Type": "UAL Last Access", "Timestamp Description": "Last Seen", "Source User": `eu\bob`, "Metadata": "~TotalAccesses: 79061"})
+	expectColumns(t, "UAL no last access", ual[2], map[string]string{"Event Type": "UAL First Access"})
+	if strings.Contains(ual[0][len(ual[0])-1], "TotalAccesses") {
+		t.Errorf("TotalAccesses must only be on the Last Access row: %q", ual[0])
+	}
+
+	// LogonSessions: list-valued fields become their unique values, host and IPs split
+	sessions := runParser(t, artifact_structs.Process_Exchange_Windows_EventLogs_LogonSessions, "Windows.EventLogs.LogonSessions",
+		`{"Start":"2025-02-23T12:57:35Z","End":"2025-02-23T12:57:36Z","Duration":0.5,"SourceHost":"dc1.local","SubjectUserName":["-"],"TargetUserName":["DC1$","DC1$"],"TargetDomainName":["EU.LOCAL","EU"],"TargetLogonId":[23840707425,23840707425],"LogonType":[3,3],"LogonProcessName":["Kerberos"],"IpAddress":["10.1.2.3"]}`)
+	// the artifact's "SourceHost" is System.Computer - the host logged on to - so it is the Destination Host
+	expectColumns(t, "LogonSessions", sessions[0], map[string]string{"Timestamp Description": "Started", "Source User": "", "Source Host": "",
+		"Destination Host": "dc1.local", "Source IP": "10.1.2.3", "Destination User": "DC1$", "Logon ID": "23840707425", "Logon Type": "3"})
+
+	// Windows.Timeline.MFT emits one row per $SI/$FN timestamp; the message says which. hostname is the collecting host.
+	mft := runParser(t, artifact_structs.Process_Windows_Timeline_MFT, "Windows.Timeline.MFT",
+		`{"event_time":"2024-01-01T00:00:00Z","hostname":"collector","message":"MFTEntry:5 $STANDARD_INFORMATION (0x10) LastRecordChange time"}`,
+		`{"event_time":"2024-01-02T00:00:00Z","hostname":"collector","message":"MFTEntry:5 $FILE_NAME (0x30) Created time"}`)
+	expectColumns(t, "MFT 0x10", mft[0], map[string]string{"Timestamp Description": "Entry Modified", "Source Host": ""})
+	expectColumns(t, "MFT 0x30", mft[1], map[string]string{"Timestamp Description": "Created"})
+
+	// Windows.Timeline.Prefetch: each run time is its own row (event_time), plus a Btime row
+	pf := runParser(t, artifact_structs.Process_Windows_Timeline_Prefetch, "Windows.Timeline.Prefetch",
+		`{"event_time":"2024-03-01T10:00:00Z","prefetch_mtime":"2024-03-05T10:00:00Z","message":"Evidence of Execution: C:\\x.exe Prefetch run count 2"}`,
+		`{"event_time":"2024-03-02T10:00:00Z","prefetch_mtime":"2024-03-05T10:00:00Z","message":"Evidence of Execution: C:\\x.exe Prefetch run count 2"}`,
+		`{"event_time":"2024-02-01T09:00:00Z","prefetch_mtime":"2024-03-05T10:00:00Z","message":"Evidence of Execution (Btime): C:\\x.exe Prefetch run count 2"}`)
+	expectColumns(t, "Prefetch run 1", pf[0], map[string]string{"Timestamp": "2024-03-01T10:00:00.0000000Z", "Timestamp Description": "Executed"})
+	expectColumns(t, "Prefetch run 2", pf[1], map[string]string{"Timestamp": "2024-03-02T10:00:00.0000000Z", "Timestamp Description": "Executed"})
+	expectColumns(t, "Prefetch btime", pf[2], map[string]string{"Timestamp": "2024-02-01T09:00:00.0000000Z", "Timestamp Description": "Created"})
+}
+
+// The shared fill reads well-known keys from the raw row, never overrides a parser-set value, and skips OSPath where it
+// names the subject file rather than the evidence.
+func TestWithCommonFieldsViaParsers(t *testing.T) {
+	// Pslist-style: Exe, Pid, CommandLine, nested Hash
+	rows := runParser(t, artifact_structs.Process_Windows_EventLogs_AlternateLogon, "Windows.EventLogs.AlternateLogon",
+		`{"EventTime":"2025-02-24T05:48:32Z","IpAddress":"10.9.8.7","Port":"51515","ProcessName":"lsass","Exe":"C:\\Windows\\System32\\lsass.exe","Pid":744,"CommandLine":"lsass.exe -x","Hash":{"MD5":"d41d8cd98f00b204e9800998ecf8427e","SHA256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},"SubjectUserName":"a","TargetUserName":"b"}`)
+	expectColumns(t, "AlternateLogon", rows[0], map[string]string{"Source IP": "10.9.8.7", "Source Port": "51515", "Process Path": `C:\Windows\System32\lsass.exe`,
+		"PID": "744", "Command Line": "lsass.exe -x", "Hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"})
+
+	// Key scan: an escaped quote and a key-like value must not hide or fake a key; "-" placeholders set by the parser
+	// blank; a non-digest "Hash" is ignored; MFT-style artifacts never take OSPath as evidence
+	rows = runParser(t, artifact_structs.Process_Windows_EventLogs_AlternateLogon, "Windows.EventLogs.AlternateLogon",
+		`{"EventTime":"2025-02-24T05:48:32Z","IpAddress":"-","Port":"-","Note":"say \"hi\": \"Pid\"","PID":12,"Hash":"6088f9d3-19d","OSPath":"C:\\x.evtx"}`)
+	expectColumns(t, "AlternateLogon placeholders", rows[0], map[string]string{"Source IP": "", "Source Port": "", "PID": "12", "Hash": "", "Evidence Path": `C:\x.evtx`})
+	rows = runParser(t, artifact_structs.Process_Windows_EventLogs_AlternateLogon, "Windows.EventLogs.AlternateLogon",
+		`{"EventTime":"2025-02-24T05:48:32Z","Note":"\"Pid\": 5"}`)
+	expectColumns(t, "AlternateLogon no keys", rows[0], map[string]string{"PID": ""})
+	rows = runParser(t, artifact_structs.Process_Windows_EventLogs_AlternateLogon, "Windows.NTFS.MFT",
+		`{"EventTime":"2025-02-24T05:48:32Z","OSPath":"C:\\Users\\a.txt"}`)
+	expectColumns(t, "MFT-style artifact", rows[0], map[string]string{"Evidence Path": ""})
 }
 
 // Numbers landing in any-typed struct fields must print verbatim, not as float64 exponents (1234567 -> 1.234567e+06).

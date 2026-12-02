@@ -53,6 +53,7 @@ func Process_Exchange_Windows_EventLogs_Bitsadmin(artifactName string, clientIde
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.EventTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -64,6 +65,6 @@ func Process_Exchange_Windows_EventLogs_Bitsadmin(artifactName string, clientIde
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("Name: %v, URL: %v, Bytes Transferred: %v", tmp.Name, tmp.Url, tmp.BytesTransferred),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

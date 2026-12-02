@@ -73,6 +73,7 @@ func Process_Windows_NTFS_MFT(artifactName string, clientIdentifier string, inpu
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Created0X10,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -84,6 +85,6 @@ func Process_Windows_NTFS_MFT(artifactName string, clientIdentifier string, inpu
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Modified: %v, LastAccess: %v, HasADS: %v, IsDir: %v", tmp.LastModified0X10, tmp.LastAccess0X10, tmp.HasADS, tmp.IsDir),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

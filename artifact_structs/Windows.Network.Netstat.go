@@ -44,17 +44,19 @@ func Process_Windows_Network_Netstat(artifactName string, clientIdentifier strin
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Timestamp,
+			TimestampDesc:    "Started",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
 			EventDescription: "",
 			SourceUser:       "",
-			SourceHost:       fmt.Sprintf("%v:%v", tmp.LaddrIP, tmp.LaddrPort),
+			SourceIP:         tmp.LaddrIP,
+			SourcePort:       fmt.Sprint(tmp.LaddrPort),
 			DestinationUser:  "",
 			DestinationHost:  fmt.Sprintf("%v:%v", tmp.RaddrIP, tmp.RaddrPort),
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("PID: %v, Name: %v, Status: %v", tmp.Pid, tmp.Name, tmp.Status),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

@@ -339,6 +339,7 @@ func Process_Windows_Detection_BinaryVersion(artifactName string, clientIdentifi
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.SITimestamps.Created0X10,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -350,6 +351,6 @@ func Process_Windows_Detection_BinaryVersion(artifactName string, clientIdentifi
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Imphash: %v, Ctime: %v, PDB: %v, Imports: %v", tmp.PE.ImpHash, tmp.SITimestamps.Created0X10, tmp.PE.PDB, tmp.PE.Imports),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

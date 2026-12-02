@@ -41,6 +41,7 @@ func Process_Windows_Forensics_RDPCache(artifactName string, clientIdentifier st
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Atime,
+			TimestampDesc:    "Accessed",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -52,6 +53,6 @@ func Process_Windows_Forensics_RDPCache(artifactName string, clientIdentifier st
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Modified: %v, Changed: %v, Birthed: %v", tmp.Mtime, tmp.Ctime, tmp.Btime),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

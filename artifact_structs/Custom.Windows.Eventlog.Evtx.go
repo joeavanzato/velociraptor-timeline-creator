@@ -66,6 +66,7 @@ func Process_Custom_Windows_Eventlog_Evtx(artifactName string, clientIdentifier 
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.TimeCreated,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -77,6 +78,6 @@ func Process_Custom_Windows_Eventlog_Evtx(artifactName string, clientIdentifier 
 			SourceFile:       tmp.Channel,
 			MetaData:         fmt.Sprintf("EventID: %v, ExecutableInfo: %v, Data1: %v, Data2: %v, Data3: %v, Data4: %v, Data5: %v, Data6: %v", tmp.EventID, tmp.ExecutableInfo, tmp.PayloadData1, tmp.PayloadData2, tmp.PayloadData3, tmp.PayloadData4, tmp.PayloadData5, tmp.PayloadData6),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

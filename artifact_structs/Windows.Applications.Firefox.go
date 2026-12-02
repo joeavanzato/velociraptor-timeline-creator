@@ -49,6 +49,7 @@ func Process_Windows_Applications_Firefox_Downloads(artifactName string, clientI
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.StartTime,
+			TimestampDesc:    "Started",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -60,7 +61,7 @@ func Process_Windows_Applications_Firefox_Downloads(artifactName string, clientI
 			SourceFile:       tmp.LocalDirectory,
 			MetaData:         fmt.Sprintf("File Size: %v", tmp.FileSize),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -101,6 +102,7 @@ func Process_Windows_Applications_Firefox_History(artifactName string, clientIde
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.VisitTime,
+			TimestampDesc:    "Visited",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -112,6 +114,6 @@ func Process_Windows_Applications_Firefox_History(artifactName string, clientIde
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("Title: %v, Hidden: %v, Typed: %v, Visit Count: %v", tmp.Title, tmp.Hidden, tmp.Typed, tmp.VisitCount),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

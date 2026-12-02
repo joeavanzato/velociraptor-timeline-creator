@@ -72,6 +72,7 @@ func Process_Generic_Detection_Yara_Zip(artifactName string, clientIdentifier st
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Mtime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -83,6 +84,6 @@ func Process_Generic_Detection_Yara_Zip(artifactName string, clientIdentifier st
 			SourceFile:       tmp.ExtractedPath,
 			MetaData:         fmt.Sprintf("Container: %v, MD5: %v", tmp.Container, tmp.Hash.MD5),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

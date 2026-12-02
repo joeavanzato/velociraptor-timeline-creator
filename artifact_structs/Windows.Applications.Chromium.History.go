@@ -51,6 +51,7 @@ func Process_Windows_Applications_Chrome_History(artifactName string, clientIden
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.VisitTime,
+			TimestampDesc:    "Visited",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -62,7 +63,7 @@ func Process_Windows_Applications_Chrome_History(artifactName string, clientIden
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("Title: %v, Duration: %v, ", tmp.Title, tmp.VisitDuration),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -109,6 +110,7 @@ func Process_Windows_Applications_Edge_History(artifactName string, clientIdenti
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.VisitTime,
+			TimestampDesc:    "Visited",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -120,6 +122,6 @@ func Process_Windows_Applications_Edge_History(artifactName string, clientIdenti
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("Title: %v, Duration: %v, ", tmp.Title, tmp.VisitDuration),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

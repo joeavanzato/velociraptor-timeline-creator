@@ -52,6 +52,7 @@ func Process_Windows_Sys_Users(artifactName string, clientIdentifier string, inp
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.HomedirMtime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -63,6 +64,6 @@ func Process_Windows_Sys_Users(artifactName string, clientIdentifier string, inp
 			SourceFile:       tmp.Directory,
 			MetaData:         fmt.Sprintf("LastProfileLoadTime:%v", tmp.Data.ProfileLoadTime),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

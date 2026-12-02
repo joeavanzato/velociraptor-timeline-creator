@@ -63,6 +63,7 @@ func Process_Windows_EventLogs_ScheduledTasks(artifactName string, clientIdentif
 		meta = append(meta, "Channel: "+tmp.Channel, "EventRecordID: "+string(tmp.EventRecordID))
 		record := vars.ShallowRecord{
 			Timestamp:        tmp.EventTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        fmt.Sprintf("%v (%v)", eventName, tmp.EventID),
@@ -72,9 +73,10 @@ func Process_Windows_EventLogs_ScheduledTasks(artifactName string, clientIdentif
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       tmp.TaskName,
+			ProcessPath:      string(tmp.EventData["Path"]), // the process a task launched (event 129)
 			MetaData:         strings.Join(meta, ", "),
 		}
-		outputChannel <- record.StringArray()
+		outputChannel <- withCommonFields(record, line).StringArray()
 	}
 }
 

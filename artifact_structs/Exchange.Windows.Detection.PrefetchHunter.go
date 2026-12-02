@@ -42,6 +42,7 @@ func Process_Exchange_Windows_Detection_PrefetchHunter(artifactName string, clie
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.CreationTime,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -53,6 +54,6 @@ func Process_Exchange_Windows_Detection_PrefetchHunter(artifactName string, clie
 			SourceFile:       tmp.Binary,
 			MetaData:         fmt.Sprintf("Modified: %v", tmp.ModificationTime),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

@@ -44,17 +44,17 @@ func Process_Exchange_Windows_EventLogs_Hayabusa(artifactName string, clientIden
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Timestamp,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
 			EventDescription: fmt.Sprintf("Rule: %v", tmp.RuleTitle),
 			SourceUser:       "",
-			SourceHost:       tmp.Computer,
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       tmp.Channel,
 			MetaData:         fmt.Sprintf("Level: %v, Details: %v", tmp.Level, tmp.Details),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

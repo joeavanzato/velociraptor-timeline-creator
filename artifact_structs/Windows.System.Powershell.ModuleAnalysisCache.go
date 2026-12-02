@@ -39,6 +39,7 @@ func Process_Windows_System_Powershell_ModuleAnalysisCache(artifactName string, 
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Timestamp,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -50,6 +51,6 @@ func Process_Windows_System_Powershell_ModuleAnalysisCache(artifactName string, 
 			SourceFile:       tmp.ModuleName,
 			MetaData:         fmt.Sprintf("Functions: %v", tmp.Functions),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
