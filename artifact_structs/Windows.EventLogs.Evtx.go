@@ -1,7 +1,6 @@
 package artifact_structs
 
 import (
-	"encoding/json"
 	"fmt"
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/joeavanzato/velo-timeline-creator/vars"
@@ -61,7 +60,7 @@ type Windows_EventLogs_Evtx struct {
 
 func (s Windows_EventLogs_Evtx) StringArray() []string {
 	return []string{s.System.Provider.Name, s.System.Provider.GUID, strconv.Itoa(s.System.EventID.Value), strconv.Itoa(s.System.Version), strconv.Itoa(s.System.Level),
-		strconv.Itoa(s.System.Task), strconv.Itoa(s.System.Opcode), fmt.Sprint(s.System.Keywords), fmt.Sprint(s.System.TimeCreated.SystemTime),
+		strconv.Itoa(s.System.Task), strconv.Itoa(s.System.Opcode), fmt.Sprint(s.System.Keywords), floatString(s.System.TimeCreated.SystemTime),
 		strconv.Itoa(s.System.EventRecordID), s.System.Correlation.ActivityID, strconv.Itoa(s.System.Execution.ProcessID),
 		strconv.Itoa(s.System.Execution.ThreadID), s.System.Channel, s.System.Computer, s.System.Security.UserID,
 		s.EventData.Message1, s.EventData.Message2, s.EventData.Message3, s.EventData.Message4, strconv.Itoa(s.EventData.HexInt1),
@@ -81,7 +80,7 @@ func Process_Windows_EventLogs_Evtx(artifactName string, clientIdentifier string
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Windows_EventLogs_Evtx{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue

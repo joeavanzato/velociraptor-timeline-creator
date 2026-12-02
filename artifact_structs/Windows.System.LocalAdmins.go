@@ -1,7 +1,6 @@
 package artifact_structs
 
 import (
-	"encoding/json"
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/rs/zerolog"
 )
@@ -24,7 +23,7 @@ func Process_Windows_System_LocalAdmins(artifactName string, clientIdentifier st
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Windows_System_LocalAdmins{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue

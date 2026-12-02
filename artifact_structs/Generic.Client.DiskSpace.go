@@ -1,7 +1,6 @@
 package artifact_structs
 
 import (
-	"encoding/json"
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/rs/zerolog"
 )
@@ -28,7 +27,7 @@ func Process_Generic_Client_DiskSpace(artifactName string, clientIdentifier stri
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Client_DiskSpace{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue

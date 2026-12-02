@@ -1,7 +1,6 @@
 package artifact_structs
 
 import (
-	"encoding/json"
 	"fmt"
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/joeavanzato/velo-timeline-creator/vars"
@@ -83,7 +82,7 @@ func (s Exchange_Windows_Detection_Malfind) StringArray() []string {
 	}
 	processchains := make([]string, 0)
 	for _, v := range s.ProcessChain {
-		processchains = append(processchains, fmt.Sprintf("Pid: %v, Ppid: %v, Name: %v, Threads: %v, Username: %v, OwnerSid: %v, CommandLine: %v, Exe: %v, TokenIsElevated: %v, CreateTime: %v, User: %v, System: %v, ReadOperationCount: %v, WriteOperationCount: %v, OtherOperationCount: %v, ReadTransferCount: %v, WriteTransferCount: %v, OtherTransferCount: %v, PageFaultCount: %v, PeakWorkingSetSize: %v, WorkingSetSize: %v, QuotaPeakPagedPoolUsage: %v, QuotaPeakNonPagedPoolUsage: %v, QuotaNonPagedPoolUsage: %v, PagefileUsage: %v, PeakPagefileUsage: %v, PebBaseAddress: %v, IsWow64 :%v", v.Pid, v.Ppid, v.Name, v.Threads, v.Username, v.OwnerSid, v.Exe, v.TokenIsElevated, v.CreateTime, v.User, v.System, v.IoCounters.ReadOperationCount, v.IoCounters.WriteOperationCount, v.IoCounters.OtherOperationCount, v.IoCounters.ReadTransferCount, v.IoCounters.WriteTransferCount, v.IoCounters.OtherTransferCount, v.Memory.PageFaultCount, v.Memory.PeakWorkingSetSize, v.Memory.WorkingSetSize, v.Memory.QuotaPeakPagedPoolUsage, v.Memory.QuotaPagedPoolUsage, v.Memory.QuotaPeakNonPagedPoolUsage, v.Memory.QuotaNonPagedPoolUsage, v.Memory.PagefileUsage, v.Memory.PeakPagefileUsage, v.PebBaseAddress, v.IsWow64))
+		processchains = append(processchains, fmt.Sprintf("Pid: %v, Ppid: %v, Name: %v, Threads: %v, Username: %v, OwnerSid: %v, CommandLine: %v, Exe: %v, TokenIsElevated: %v, CreateTime: %v, User: %v, System: %v, ReadOperationCount: %v, WriteOperationCount: %v, OtherOperationCount: %v, ReadTransferCount: %v, WriteTransferCount: %v, OtherTransferCount: %v, PageFaultCount: %v, PeakWorkingSetSize: %v, WorkingSetSize: %v, QuotaPeakPagedPoolUsage: %v, QuotaPeakNonPagedPoolUsage: %v, QuotaNonPagedPoolUsage: %v, PagefileUsage: %v, PeakPagefileUsage: %v, PebBaseAddress: %v, IsWow64 :%v", v.Pid, v.Ppid, v.Name, v.Threads, v.Username, v.OwnerSid, v.Exe, v.TokenIsElevated, v.CreateTime, floatString(v.User), floatString(v.System), v.IoCounters.ReadOperationCount, v.IoCounters.WriteOperationCount, v.IoCounters.OtherOperationCount, v.IoCounters.ReadTransferCount, v.IoCounters.WriteTransferCount, v.IoCounters.OtherTransferCount, v.Memory.PageFaultCount, v.Memory.PeakWorkingSetSize, v.Memory.WorkingSetSize, v.Memory.QuotaPeakPagedPoolUsage, v.Memory.QuotaPagedPoolUsage, v.Memory.QuotaPeakNonPagedPoolUsage, v.Memory.QuotaNonPagedPoolUsage, v.Memory.PagefileUsage, v.Memory.PeakPagefileUsage, v.PebBaseAddress, v.IsWow64))
 	}
 	return []string{s.CreateTime.String(), strconv.Itoa(s.Pid), s.Name, strconv.FormatInt(s.Address, 10), s.AddressRange, s.Protection, strconv.Itoa(s.SectionSize), s.HexHeader,
 		s.DataMagic, s.SectionData, fmt.Sprint(yarahits), s.PathSpec, fmt.Sprint(processchains)}
@@ -98,7 +97,7 @@ func Process_Exchange_Windows_Detection_Malfind(artifactName string, clientIdent
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_Detection_Malfind{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue

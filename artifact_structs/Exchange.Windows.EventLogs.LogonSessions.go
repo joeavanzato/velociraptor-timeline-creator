@@ -1,7 +1,6 @@
 package artifact_structs
 
 import (
-	"encoding/json"
 	"fmt"
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/joeavanzato/velo-timeline-creator/vars"
@@ -27,7 +26,7 @@ type Exchange_Windows_EventLogs_LogonSessions struct {
 }
 
 func (s Exchange_Windows_EventLogs_LogonSessions) StringArray() []string {
-	return []string{s.Start.String(), s.End.String(), fmt.Sprint(s.Duration), s.SourceHost, fmt.Sprint(s.SubjectUserSid), fmt.Sprint(s.SubjectUserName),
+	return []string{s.Start.String(), s.End.String(), floatString(s.Duration), s.SourceHost, fmt.Sprint(s.SubjectUserSid), fmt.Sprint(s.SubjectUserName),
 		fmt.Sprint(s.SubjectDomainName), fmt.Sprint(s.TargetUserName), fmt.Sprint(s.TargetDomainName), fmt.Sprint(s.TargetLogonID),
 		fmt.Sprint(s.LogonType), fmt.Sprint(s.LogonProcessName), fmt.Sprint(s.ProcessName), fmt.Sprint(s.IPAddress)}
 }
@@ -40,7 +39,7 @@ func Process_Exchange_Windows_EventLogs_LogonSessions(artifactName string, clien
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_LogonSessions{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -60,7 +59,9 @@ func Process_Exchange_Windows_EventLogs_LogonSessions(artifactName string, clien
 			DestinationUser:  fmt.Sprint(tmp.TargetUserName),
 			DestinationHost:  "",
 			SourceFile:       "",
-			MetaData:         fmt.Sprintf("LogonProcess: %v, LogonType: %v, TargetDomain: %v", tmp.LogonProcessName, tmp.LogonType, tmp.TargetDomainName),
+			// TargetLogonId keeps distinct sessions that share a start second, user and IP from collapsing in the writer's dedupe
+			MetaData: fmt.Sprintf("LogonProcess: %v, LogonType: %v, TargetDomain: %v, TargetLogonId: %v, End: %v, Duration: %v",
+				tmp.LogonProcessName, tmp.LogonType, tmp.TargetDomainName, tmp.TargetLogonID, tmp.End, floatString(tmp.Duration)),
 		}
 		outputChannel <- tmp2.StringArray()
 	}

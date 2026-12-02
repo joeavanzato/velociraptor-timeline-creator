@@ -1,7 +1,6 @@
 package artifact_structs
 
 import (
-	"encoding/json"
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/rs/zerolog"
 )
@@ -33,7 +32,7 @@ func Process_Windows_Applications_Chrome_Extensions(artifactName string, clientI
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Windows_Applications_Chrome_Extensions{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue

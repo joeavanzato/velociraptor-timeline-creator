@@ -8,6 +8,7 @@ import (
 	"github.com/rs/zerolog"
 	"io/fs"
 	"slices"
+	"strings"
 )
 
 // Get_Generic_Headers returns the union of flattened keys across every row of the file, so keys that only appear in
@@ -96,7 +97,10 @@ func buildRecordFromMap(inputMap map[string]any, keyIndex map[string]int, baseKe
 
 func parseJSONtoMap(input string) (map[string]any, error) {
 	var result map[string]any
-	jsonErr := json.Unmarshal([]byte(input), &result)
+	decoder := json.NewDecoder(strings.NewReader(input))
+	// Keep numbers verbatim - as float64 they print in exponent form (logon ID 23840707425 became 2.3840707425e+10)
+	decoder.UseNumber()
+	jsonErr := decoder.Decode(&result)
 	if jsonErr != nil {
 		return make(map[string]any), jsonErr
 	}

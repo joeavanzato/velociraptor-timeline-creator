@@ -568,6 +568,23 @@ func SendRecordsToAppropriateBus(logger zerolog.Logger, records []string, record
 		artifact_structs.Process_Windows_Detection_EnvironmentVariables(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
 	} else if artifactName == "Exchange.Windows.Timeline.Prefetch.Improved" {
 		artifact_structs.Process_Exchange_Windows_Timeline_Prefetch_Improved(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
+	} else if artifactName == "Windows.EventLogs.LogonSessions" {
+		// Built-in successor of Exchange.Windows.EventLogs.LogonSessions - same schema, same parser
+		artifact_structs.Process_Exchange_Windows_EventLogs_LogonSessions(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
+	} else if !arguments["artifactdump"].(bool) && artifactName == "Windows.EventLogs.ExplicitLogon" {
+		// Timeline-only parsers below: in -artifactdump these fall through to the generic dump, which keeps every field
+		artifact_structs.Process_Windows_EventLogs_ExplicitLogon(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
+	} else if !arguments["artifactdump"].(bool) && artifactName == "Windows.EventLogs.ScheduledTasks" {
+		artifact_structs.Process_Windows_EventLogs_ScheduledTasks(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
+	} else if !arguments["artifactdump"].(bool) && artifactName == "Windows.Forensics.UserAccessLogs" {
+		if source == "Clients" {
+			artifact_structs.Process_Windows_Forensics_UserAccessLogs_Clients(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
+		} else if source == "SystemIdentity" {
+			artifact_structs.Process_Windows_Forensics_UserAccessLogs_SystemIdentity(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
+		}
+		// RoleIds, Chained Databases and Uploads have no timestamps - dump only
+	} else if !arguments["artifactdump"].(bool) && artifactName == "Windows.System.WMIProviders" {
+		// No timestamps - dump only
 	} else if arguments["artifactdump"].(bool) {
 		// safety check to ensure we are attempting to actually dump artifacts
 		artifact_structs.Process_Generic_Artifact(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger, genericHeaders)
@@ -811,7 +828,7 @@ func GetAppropriateHeaders(artifact string, src ArtifactSource) ([]string, error
 		headers = append(headers, artifact_structs.Exchange_Windows_EventLogs_RDPClientActivity.GetHeaders(artifact_structs.Exchange_Windows_EventLogs_RDPClientActivity{})...)
 	} else if artifact == "Exchange.Windows.Memory.InjectedThreadEx.RawResults.csv" {
 		headers = append(headers, artifact_structs.Exchange_Windows_Memory_InjectedThreadEx_RawResults.GetHeaders(artifact_structs.Exchange_Windows_Memory_InjectedThreadEx_RawResults{})...)
-	} else if artifact == "Exchange.Windows.EventLogs.LogonSessions.csv" {
+	} else if artifact == "Exchange.Windows.EventLogs.LogonSessions.csv" || artifact == "Windows.EventLogs.LogonSessions.csv" {
 		headers = append(headers, artifact_structs.Exchange_Windows_EventLogs_LogonSessions.GetHeaders(artifact_structs.Exchange_Windows_EventLogs_LogonSessions{})...)
 	} else if artifact == "Exchange.Windows.EventLogs.Hayabusa.Results.csv" {
 		headers = append(headers, artifact_structs.Exchange_Windows_EventLogs_Hayabusa.GetHeaders(artifact_structs.Exchange_Windows_EventLogs_Hayabusa{})...)

@@ -1,7 +1,6 @@
 package artifact_structs
 
 import (
-	"encoding/json"
 	"fmt"
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/joeavanzato/velo-timeline-creator/vars"
@@ -55,7 +54,7 @@ func Process_DetectRaptor_Windows_Detection_MFT(artifactName string, clientIdent
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := DetectRaptor_Windows_Detection_MFT{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -127,7 +126,7 @@ func Process_DetectRaptor_Generic_Detection_WebshellYara(artifactName string, cl
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := DetectRaptor_Generic_Detection_WebshellYara{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -183,7 +182,7 @@ func Process_DetectRaptor_Windows_Detection_Amcache(artifactName string, clientI
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := DetectRaptor_Windows_Detection_Amcache{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -238,7 +237,7 @@ func Process_DetectRaptor_Windows_Detection_Applications(artifactName string, cl
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := DetectRaptor_Windows_Detection_Applications{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -304,7 +303,7 @@ func Process_DetectRaptor_Windows_Detection_BinaryRename(artifactName string, cl
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := DetectRaptor_Windows_Detection_BinaryRename{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -355,7 +354,7 @@ func Process_DetectRaptor_Windows_Detection_Webhistory(artifactName string, clie
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := DetectRaptor_Windows_Detection_Webhistory{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -430,7 +429,7 @@ func Process_DetectRaptor_Windows_Detection_Evtx(artifactName string, clientIden
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := DetectRaptor_Windows_Detection_Evtx{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -488,7 +487,7 @@ func Process_DetectRaptor_Windows_Detection_PowerShell_ISEAutoSave(artifactName 
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := DetectRaptor_Windows_Detection_PowerShell_ISEAutoSave{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -542,7 +541,7 @@ func Process_DetectRaptor_Windows_Detection_PowerShell_PSReadline(artifactName s
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := DetectRaptor_Windows_Detection_PowerShell_PSReadline{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -605,7 +604,7 @@ func Process_DetectRaptor_Windows_Detection_ZoneIdentifier(artifactName string, 
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := DetectRaptor_Windows_Detection_ZoneIdentifier{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -684,7 +683,7 @@ func Process_DetectRaptor_Windows_Detection_HijackLibsEnv_SuspiciousDLLPath(arti
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := DetectRaptor_Windows_Detection_HijackLibsEnv_SuspiciousDLLPath{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -1015,7 +1014,7 @@ func Process_DetectRaptor_Windows_Detection_HijackLibsMFT(artifactName string, c
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := DetectRaptor_Windows_Detection_HijackLibsMFT{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -1070,7 +1069,7 @@ func Process_DetectRaptor_Windows_Detection_LolDriversVulnerable(artifactName st
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := DetectRaptor_Windows_Detection_LolDriversVulnerable{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -1123,7 +1122,7 @@ func Process_DetectRaptor_Windows_Detection_NamedPipes(artifactName string, clie
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := DetectRaptor_Windows_Detection_NamedPipes{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue

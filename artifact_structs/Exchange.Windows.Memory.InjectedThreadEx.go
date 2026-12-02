@@ -1,7 +1,6 @@
 package artifact_structs
 
 import (
-	"encoding/json"
 	"fmt"
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/joeavanzato/velo-timeline-creator/vars"
@@ -57,7 +56,7 @@ func Process_Exchange_Windows_Memory_InjectedThreadEx(artifactName string, clien
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_Memory_InjectedThreadEx{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -114,7 +113,7 @@ func Process_Exchange_Windows_Memory_InjectedThreadEx_RawResults(artifactName st
 	// TODO There is some type of error here - I think due to the long lines maybe or weird whitespacing
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_Memory_InjectedThreadEx_RawResults{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
