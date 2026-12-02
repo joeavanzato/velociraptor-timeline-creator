@@ -1,7 +1,6 @@
 package artifact_structs
 
 import (
-	"encoding/json"
 	"fmt"
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/joeavanzato/velo-timeline-creator/vars"
@@ -114,7 +113,7 @@ func (s Generic_System_Pstree) StringArray() []string {
 	return []string{s.Pid, s.Ppid, s.Name, s.Username, s.Exe, s.CommandLine, s.StartTime.String(), s.EndTime.String(),
 		s.PSTree.Name, s.PSTree.ID, s.PSTree.StartTime.String(), s.PSTree.Data.Pid, s.PSTree.Data.Ppid, s.PSTree.Data.Name,
 		strconv.Itoa(s.PSTree.Data.Threads), s.PSTree.Data.Username, s.PSTree.Data.OwnerSid, s.PSTree.Data.CommandLine, s.PSTree.Data.Exe,
-		strconv.FormatBool(s.PSTree.Data.TokenIsElevated), s.PSTree.Data.CreateTime.String(), fmt.Sprint(s.PSTree.Data.User), fmt.Sprint(s.PSTree.Data.System),
+		strconv.FormatBool(s.PSTree.Data.TokenIsElevated), s.PSTree.Data.CreateTime.String(), floatString(s.PSTree.Data.User), floatString(s.PSTree.Data.System),
 		strconv.Itoa(s.PSTree.Data.IoCounters.ReadOperationCount), strconv.Itoa(s.PSTree.Data.IoCounters.WriteOperationCount), strconv.Itoa(s.PSTree.Data.IoCounters.OtherOperationCount),
 		strconv.Itoa(s.PSTree.Data.IoCounters.ReadTransferCount), strconv.Itoa(s.PSTree.Data.IoCounters.WriteTransferCount), strconv.Itoa(s.PSTree.Data.IoCounters.OtherTransferCount),
 		strconv.Itoa(s.PSTree.Data.Memory.PageFaultCount), strconv.Itoa(s.PSTree.Data.Memory.PeakWorkingSetSize), strconv.Itoa(s.PSTree.Data.Memory.WorkingSetSize), strconv.Itoa(s.PSTree.Data.Memory.QuotaPeakPagedPoolUsage),
@@ -135,7 +134,7 @@ func Process_Generic_System_Pstree(artifactName string, clientIdentifier string,
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_System_Pstree{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue

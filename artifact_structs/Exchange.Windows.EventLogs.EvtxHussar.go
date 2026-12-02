@@ -1,7 +1,6 @@
 package artifact_structs
 
 import (
-	"encoding/json"
 	"fmt"
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/joeavanzato/velo-timeline-creator/vars"
@@ -72,7 +71,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Accounts_UserRelatedOperation
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_Accounts_UserRelatedOperations{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -209,7 +208,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Antivirus_WindowsDefender(art
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_Antivirus_WindowsDefender{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -295,7 +294,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_BootupRestartShutdown(artifac
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_BootupRestartShutdown{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -410,7 +409,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Logons(artifactName string, c
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_Logons{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -515,7 +514,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_PowerShell_Events(artifactNam
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_PowerShell_Events{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -567,7 +566,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Powershell_ScriptblocksSummar
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_Powershell_ScriptblocksSummary{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -638,7 +637,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_RDP(artifactName string, clie
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_RDP{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -723,7 +722,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Services(artifactName string,
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_Services{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -815,7 +814,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_SMB_ClientDestinations(artifa
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_SMB_ClientDestinations{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -920,7 +919,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerAccessAudit(artifac
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerAccessAudit{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -999,7 +998,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerModifications(artif
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerModifications{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -1107,7 +1106,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_WindowsFirewall(artifactName 
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_WindowsFirewall{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -1200,7 +1199,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_WinRM(artifactName string, cl
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_WinRM{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue

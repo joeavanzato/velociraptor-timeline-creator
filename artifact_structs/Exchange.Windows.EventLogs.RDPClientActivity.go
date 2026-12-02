@@ -1,7 +1,6 @@
 package artifact_structs
 
 import (
-	"encoding/json"
 	"fmt"
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/joeavanzato/velo-timeline-creator/vars"
@@ -24,7 +23,7 @@ type Exchange_Windows_EventLogs_RDPClientActivity struct {
 }
 
 func (s Exchange_Windows_EventLogs_RDPClientActivity) StringArray() []string {
-	return []string{s.Start.String(), s.End.String(), fmt.Sprint(s.Duration), s.SourceUserSID, s.SourceUser, s.SourceHost,
+	return []string{s.Start.String(), s.End.String(), floatString(s.Duration), s.SourceUserSID, s.SourceUser, s.SourceHost,
 		s.DestinationHost, s.ConnectedDomain, s.DestinationUsernameHash, s.DisconnectReasonID, s.DisconnectReason}
 }
 
@@ -36,7 +35,7 @@ func Process_Exchange_Windows_EventLogs_RDPClientActivity(artifactName string, c
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Exchange_Windows_EventLogs_RDPClientActivity{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -56,7 +55,7 @@ func Process_Exchange_Windows_EventLogs_RDPClientActivity(artifactName string, c
 			DestinationUser:  tmp.DestinationUsernameHash,
 			DestinationHost:  tmp.DestinationHost,
 			SourceFile:       "",
-			MetaData:         fmt.Sprintf("Duration: %v, ConnectedDomain: %v, DisconnectReason: %v", tmp.Duration, tmp.ConnectedDomain, tmp.DisconnectReason),
+			MetaData:         fmt.Sprintf("Duration: %v, ConnectedDomain: %v, DisconnectReason: %v", floatString(tmp.Duration), tmp.ConnectedDomain, tmp.DisconnectReason),
 		}
 		outputChannel <- tmp2.StringArray()
 	}

@@ -3,6 +3,7 @@ package artifact_structs
 import (
 	"bytes"
 	"encoding/json"
+	"strconv"
 )
 
 // FlexString accepts any JSON value and keeps it as text: strings are unquoted, null is empty and everything else
@@ -28,6 +29,24 @@ func (f *FlexString) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
+// unmarshalLine decodes one JSONL row into v. UseNumber keeps numbers that land in any-typed fields as their literal
+// text (json.Number); as float64, fmt prints them in exponent form from 1e6 up (a RID of 1234567 became 1.234567e+06).
+func unmarshalLine(line string, v any) error {
+	return unmarshalNumbers([]byte(line), v)
+}
+
+func unmarshalNumbers(b []byte, v any) error {
+	decoder := json.NewDecoder(bytes.NewReader(b))
+	decoder.UseNumber()
+	return decoder.Decode(v)
+}
+
+// floatString prints a float64 in plain decimal. fmt's %v switches to exponent form at 1e6, which garbles epoch
+// timestamps, durations and CPU seconds (1740366323.06 printed as 1.74036632306e+09).
+func floatString(f float64) string {
+	return strconv.FormatFloat(f, 'f', -1, 64)
+}
+
 // OneOrMany decodes either a JSON array of T or a single T object (Velociraptor collapses one-element lists,
 // e.g. Network Info on a host with a single adapter).
 type OneOrMany[T any] []T
@@ -36,11 +55,11 @@ func (o *OneOrMany[T]) UnmarshalJSON(b []byte) error {
 	b = bytes.TrimSpace(b)
 	if len(b) > 0 && b[0] == '{' {
 		var one T
-		if err := json.Unmarshal(b, &one); err != nil {
+		if err := unmarshalNumbers(b, &one); err != nil {
 			return err
 		}
 		*o = OneOrMany[T]{one}
 		return nil
 	}
-	return json.Unmarshal(b, (*[]T)(o))
+	return unmarshalNumbers(b, (*[]T)(o))
 }

@@ -1,7 +1,6 @@
 package artifact_structs
 
 import (
-	"encoding/json"
 	"fmt"
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/joeavanzato/velo-timeline-creator/vars"
@@ -31,7 +30,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_Bookmarks(artifactNa
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_Bookmarks{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -88,7 +87,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_Favicons(artifactNam
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_Favicons{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -153,7 +152,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Downloads(ar
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Downloads{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -201,7 +200,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Keywords(art
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Keywords{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -243,7 +242,7 @@ type Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Visits struct {
 }
 
 func (s Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Visits) StringArray() []string {
-	return []string{strconv.Itoa(s.ID), s.VisitTime.String(), s.LastVisitedTime.String(), s.URLTitle, s.URL, strconv.Itoa(s.VisitCount), strconv.Itoa(s.TypedCount), s.Hidden, strconv.Itoa(s.VisitID), strconv.Itoa(s.FromVisitID), fmt.Sprint(s.VisitDurationInSeconds), s.OSPath}
+	return []string{strconv.Itoa(s.ID), s.VisitTime.String(), s.LastVisitedTime.String(), s.URLTitle, s.URL, strconv.Itoa(s.VisitCount), strconv.Itoa(s.TypedCount), s.Hidden, strconv.Itoa(s.VisitID), strconv.Itoa(s.FromVisitID), floatString(s.VisitDurationInSeconds), s.OSPath}
 }
 
 func (s Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Visits) GetHeaders() []string {
@@ -254,7 +253,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Visits(artif
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Visits{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -274,7 +273,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Visits(artif
 			DestinationUser:  "",
 			DestinationHost:  tmp.URL,
 			SourceFile:       tmp.OSPath,
-			MetaData:         fmt.Sprintf("Title: %v, Visit Count: %v, Visit Duration: %v, Hidden: %v", tmp.URLTitle, tmp.VisitCount, tmp.VisitDurationInSeconds, tmp.Hidden),
+			MetaData:         fmt.Sprintf("Title: %v, Visit Count: %v, Visit Duration: %v, Hidden: %v", tmp.URLTitle, tmp.VisitCount, floatString(tmp.VisitDurationInSeconds), tmp.Hidden),
 		}
 		outputChannel <- tmp2.StringArray()
 	}
@@ -306,7 +305,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_Shortcuts(artifactNa
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_Shortcuts{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -357,7 +356,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Cookies(artifactName string, 
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Firefox_Cookies{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -406,7 +405,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Form_History(artifactName str
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Firefox_Form_History{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -471,7 +470,7 @@ func Process_Generic_Forensic_SQLiteHunter_IE_Edge_WebCache_All_Data(artifactNam
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_IE_Edge_WebCache_All_Data{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -517,7 +516,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_Gt
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_Gthr{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -595,7 +594,7 @@ type Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_PropertySt
 
 func (s Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_PropertyStore) StringArray() []string {
 	return []string{strconv.Itoa(s.WorkID), strconv.Itoa(s.SearchRank), strconv.Itoa(s.FileAttributes), s.InvertedOnlyMD5, strconv.FormatBool(s.IsFolder), strconv.Itoa(s.FilePlaceholderStatus),
-		strconv.Itoa(s.SearchAccessCount), s.ItemFolderPathDisplay, s.ItemPathDisplay, fmt.Sprint(s.SearchLastIndexedTotalTime),
+		strconv.Itoa(s.SearchAccessCount), s.ItemFolderPathDisplay, s.ItemPathDisplay, floatString(s.SearchLastIndexedTotalTime),
 		s.ItemURL, s.FileOwner, s.DateImported, s.LinkTargetParsingPath, strconv.Itoa(s.LinkTargetSFGAOFlags), strconv.FormatBool(s.NotUserContent),
 		strconv.FormatBool(s.IsAttachment), s.SearchAutoSummary, strconv.FormatBool(s.IsEncrypted), s.ItemDate, s.Kind,
 		s.ThumbnailCacheID, s.VolumeID, s.SearchStore, s.ItemFolderNameDisplay, s.ItemTypeText, s.Comment, s.ItemNameDisplay,
@@ -612,7 +611,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_Pr
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_PropertyStore{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -656,7 +655,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_Gt
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_GthrPth{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -754,7 +753,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Chromium_Browser_Extensions(a
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_Extensions{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -789,7 +788,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Chromium_Browser_Network_Pred
 	// TODO - This artifact by it's nature has lots of duplicate rows - we are removing these when processing it - probably need to not do that or have an option so it is 'per-artifact' deduplication
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_Network_Predictor{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -821,7 +820,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Chromium_Browser_Top_Sites(ar
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_Top_Sites{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -854,7 +853,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Favicons(artifactName string,
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Firefox_Favicons{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -905,7 +904,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Places(artifactName string, c
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Firefox_Places{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -951,7 +950,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Places_Downloads(artifactName
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Firefox_Places_Downloads{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -1007,7 +1006,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Places_History(artifactName s
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_Firefox_Places_History{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -1052,7 +1051,7 @@ func Process_Generic_Forensic_SQLiteHunter_IE_Edge_WebCache_Highlights(artifactN
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Generic_Forensic_SQLiteHunter_IE_Edge_WebCache_Highlights{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue

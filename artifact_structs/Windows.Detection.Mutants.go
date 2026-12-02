@@ -1,7 +1,6 @@
 package artifact_structs
 
 import (
-	"encoding/json"
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/rs/zerolog"
 )
@@ -27,7 +26,7 @@ func Process_Windows_Detection_Mutants_Handles(artifactName string, clientIdenti
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Windows_Detection_Mutants_Handles{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
@@ -58,7 +57,7 @@ func Process_Windows_Detection_Mutants_ObjectTree(artifactName string, clientIde
 	// Receives lines from a file, unmarshalls to appropriate struct and sends the newly constructed array of ShallowRecords string to the output channel
 	for _, line := range inputLines {
 		tmp := Windows_Detection_Mutants_ObjectTree{}
-		err := json.Unmarshal([]byte(line), &tmp)
+		err := unmarshalLine(line, &tmp)
 		if err != nil {
 			logger.Error().Msg(err.Error())
 			continue
