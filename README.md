@@ -233,3 +233,61 @@ Anything not included below will **not** appear in the super-timeline but will a
 | Windows.Timeline.Prefetch                             | Yes                    | PrefetchMtime                          |
 | Windows.Timeline.Registry.RunMRU                      | Yes                    | RegMtime                               |
 
+
+#### Linux and macOS
+
+These are timeline-only: with `-artifactdump` they go through the generic parser, which keeps every field. Artifact Exchange artifacts are matched with or without the `Exchange.` prefix. Sources not listed (e.g. `Linux.Sys.Crontab/CronTabs`, `Linux.Debian.Packages/DebPackages`) have no time field and appear only in an artifact dump.
+
+| Artifact Name (/Source)                                 | Origin   | Time Field                                         |
+|---------------------------------------------------------|----------|----------------------------------------------------|
+| Linux.Forensics.Journal                                 | Built-in | System.Timestamp                                   |
+| Linux.Sys.LastUserLogin                                 | Built-in | login_time, logout_time (a row each)               |
+| Linux.Syslog.SSHLogin                                   | Built-in | Time (syslog has no year: Velociraptor guesses it) |
+| Linux.Sys.Pslist                                        | Built-in | CreateTime                                         |
+| Linux.Search.FileFinder                                 | Built-in | MTime, ATime, CTime                                |
+| Linux.Forensics.ImmutableFiles                          | Built-in | MTime, ATime, CTime                                |
+| Linux.Sys.SUID                                          | Built-in | Mtime                                              |
+| Linux.Sysinternals.Autoruns                             | Built-in | Timestamp                                          |
+| Linux.Network.NetstatEnriched                           | Built-in | ProcInfo.CreateTime (owning process start)         |
+| Linux.Sys.Crontab/CronScripts                           | Built-in | Mtime                                              |
+| Linux.Debian.Packages/Snaps                             | Built-in | InstalledAt                                        |
+| Linux.Sys.JournalCtl                                    | Exchange | Timestamp                                          |
+| Linux.Sys.APTHistory                                    | Exchange | Event.StartDate (host local time)                  |
+| Linux.Forensics.RecentlyUsed/Recent Entries             | Exchange | TimeModified, TimeVisited, TimeAdded               |
+| Linux.Network.NM.Connections/Connections, /ActiveConnections | Exchange | LastActivated                                 |
+| Linux.Applications.Docker.Ps                            | Exchange | Created                                            |
+| Linux.Applications.WgetHSTS                             | Exchange | Created                                            |
+| Linux.Carving.SSHLogs                                   | Exchange | Time                                               |
+| Linux.Detection.MemFD/findMemFD                         | Exchange | Btime (/proc entry)                                |
+| MacOS.System.QuarantineEvents                           | Built-in | DownloadTime                                       |
+| MacOS.Detection.InstallHistory/Install History          | Built-in | InstallDate                                        |
+| MacOS.Applications.Chrome.History                       | Built-in | last_visit_time                                    |
+| MacOS.System.TCC                                        | Built-in | LastModified                                       |
+| MacOS.System.Users                                      | Built-in | CreationTime, FailedLoginTimestamp, PasswordLastSetTime |
+| MacOS.Detection.Autoruns (all sources)                  | Built-in | Mtime                                              |
+| MacOS.Network.Netstat                                   | Built-in | ProcInfo.CreateTime (owning process start)         |
+| MacOS.Search.FileFinder                                 | Built-in | MTime, ATime, CTime, BTime                         |
+| MacOS.System.Packages                                   | Built-in | LastModified                                       |
+| MacOS.Forensics.FSEvents                                | Built-in | SourceMtime (event happened at or before)          |
+| MacOS.System.Wifi                                       | Built-in | AddedAt, LastAutoJoinAt, LastManualJoinAt          |
+| MacOS.UnifiedLogHunter                                  | Exchange | EventTime                                          |
+| MacOS.UnifiedLogParser                                  | Exchange | Timestamp                                          |
+| MacOS.Applications.Safari.History/History               | Exchange | VisitTime                                          |
+| MacOS.Applications.Safari.Downloads/Downloads           | Exchange | StartTime, EndTime                                 |
+| MacOS.Applications.Firefox.History                      | Exchange | visit_time                                         |
+| MacOS.Applications.KnowledgeC/Application Activities    | Exchange | Start, shifted from local time by OffsetGMT        |
+| MacOS.Applications.NetworkUsage                         | Exchange | Timestamp                                          |
+| MacOS.Applications.Notes                                | Exchange | CreatedTime, LastOpenedTime                        |
+| MacOS.Applications.SavedState                           | Exchange | ModTime (else Btime)                               |
+| MacOS.Network.RecentWifiNetworks                        | Exchange | AddedAt, UpdatedAt, JoinedByUserAt, JoinedBySystemAt |
+| MacOS.Network.DHCP                                      | Exchange | LeaseStartDate                                     |
+| MacOS.Network.LittleSnitch                              | Exchange | Time                                               |
+| MacOS.Network.Bluetooth                                 | Exchange | LastSeen                                           |
+| MacOS.Sys.BashHistory/Sessions                          | Exchange | SessionStarted (else SessionEnded)                 |
+| MacOS.Sys.Automator/Actions, /Workflows                 | Exchange | Timestamp                                          |
+| MacOS.Forensics.ASL                                     | Exchange | Time                                               |
+| MacOS.Logs.MacMonitor                                   | Exchange | Timestamp                                          |
+| Generic.Collectors.File/All Matches Metadata, /Uploads  | Built-in | Modified, LastAccessed, Changed, Created           |
+| Generic.Detection.Yara.Glob                             | Built-in | Mtime, Atime, Ctime, Btime                         |
+| Generic.CommonLogFormat.AccessLogs (Generic.Apache.AccessLogs) | Exchange | Time                                        |
+| Generic.Detection.WebShells/YaraHits, /FileSystemChanges | Exchange | Mtime, Atime, Ctime, Btime                        |
