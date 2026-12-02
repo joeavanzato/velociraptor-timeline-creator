@@ -31,7 +31,7 @@ func Process_Windows_System_Powershell_ModuleAnalysisCache(artifactName string, 
 		tmp := Windows_System_Powershell_ModuleAnalysisCache{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

@@ -58,7 +58,7 @@ func Process_Windows_System_Service(artifactName string, clientIdentifier string
 		tmp := Windows_System_Service{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

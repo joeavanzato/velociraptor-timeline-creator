@@ -6,7 +6,6 @@ import (
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/joeavanzato/velo-timeline-creator/vars"
 	"github.com/rs/zerolog"
-	"strconv"
 	"time"
 )
 
@@ -16,15 +15,15 @@ type Exchange_Windows_EventLogs_Hayabusa struct {
 	Level          string    `json:"Level"`
 	Computer       string    `json:"Computer"`
 	Channel        string    `json:"Channel"`
-	EventID        int       `json:"EventID"`
-	RecordID       int       `json:"RecordID"`
+	EventID        any       `json:"EventID"`
+	RecordID       any       `json:"RecordID"`
 	Details        string    `json:"Details"`
 	ExtraFieldInfo string    `json:"ExtraFieldInfo"`
 	EventTime      time.Time `json:"EventTime"`
 }
 
 func (s Exchange_Windows_EventLogs_Hayabusa) StringArray() []string {
-	return []string{s.Timestamp.String(), s.RuleTitle, s.Level, s.Computer, s.Channel, strconv.Itoa(s.EventID), strconv.Itoa(s.RecordID), s.Details, s.ExtraFieldInfo, s.EventTime.String()}
+	return []string{s.Timestamp.String(), s.RuleTitle, s.Level, s.Computer, s.Channel, fmt.Sprint(s.EventID), fmt.Sprint(s.RecordID), s.Details, s.ExtraFieldInfo, s.EventTime.String()}
 }
 
 func (s Exchange_Windows_EventLogs_Hayabusa) GetHeaders() []string {
@@ -37,7 +36,7 @@ func Process_Exchange_Windows_EventLogs_Hayabusa(artifactName string, clientIden
 		tmp := Exchange_Windows_EventLogs_Hayabusa{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

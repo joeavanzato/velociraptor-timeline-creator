@@ -52,7 +52,7 @@ func Process_Windows_Forensics_SRUM_ApplicationResourceUsage(artifactName string
 		tmp := Windows_Forensics_SRUM_ApplicationResourceUsage{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -101,7 +101,7 @@ func Process_Windows_Forensics_SRUM_ExecutionStats(artifactName string, clientId
 		tmp := Windows_Forensics_SRUM_ExecutionStats{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -155,7 +155,7 @@ func Process_Windows_Forensics_SRUM_NetworkUsage(artifactName string, clientIden
 		tmp := Windows_Forensics_SRUM_NetworkUsage{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -205,7 +205,7 @@ func Process_Windows_Forensics_SRUM_NetworkConnections(artifactName string, clie
 		tmp := Windows_Forensics_SRUM_NetworkConnections{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

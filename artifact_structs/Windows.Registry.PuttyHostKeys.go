@@ -32,7 +32,7 @@ func Process_Windows_Registry_PuttyHostKeys(artifactName string, clientIdentifie
 		tmp := Windows_Registry_PuttyHostKeys{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

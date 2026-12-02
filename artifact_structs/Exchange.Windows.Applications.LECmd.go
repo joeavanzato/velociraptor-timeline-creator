@@ -37,7 +37,7 @@ func Process_Exchange_Windows_Applications_LECmd(artifactName string, clientIden
 		tmp := Exchange_Windows_Applications_LECmd{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("2006-01-02 15:04:05", tmp.SourceCreated)

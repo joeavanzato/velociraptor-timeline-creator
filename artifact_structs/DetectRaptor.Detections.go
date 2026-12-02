@@ -57,7 +57,7 @@ func Process_DetectRaptor_Windows_Detection_MFT(artifactName string, clientIdent
 		tmp := DetectRaptor_Windows_Detection_MFT{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -129,7 +129,7 @@ func Process_DetectRaptor_Generic_Detection_WebshellYara(artifactName string, cl
 		tmp := DetectRaptor_Generic_Detection_WebshellYara{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -185,7 +185,7 @@ func Process_DetectRaptor_Windows_Detection_Amcache(artifactName string, clientI
 		tmp := DetectRaptor_Windows_Detection_Amcache{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -240,7 +240,7 @@ func Process_DetectRaptor_Windows_Detection_Applications(artifactName string, cl
 		tmp := DetectRaptor_Windows_Detection_Applications{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -306,7 +306,7 @@ func Process_DetectRaptor_Windows_Detection_BinaryRename(artifactName string, cl
 		tmp := DetectRaptor_Windows_Detection_BinaryRename{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -357,7 +357,7 @@ func Process_DetectRaptor_Windows_Detection_Webhistory(artifactName string, clie
 		tmp := DetectRaptor_Windows_Detection_Webhistory{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -415,9 +415,9 @@ type DetectRaptor_Windows_Detection_Evtx struct {
 
 func (s DetectRaptor_Windows_Detection_Evtx) StringArray() []string {
 	return []string{s.EventTime.String(), s.Computer, s.Detection.Name, s.Detection.EventID, s.Detection.Regex, s.Detection.Ignore, s.Channel, strconv.Itoa(s.EventID), s.UserSID, s.Username,
-		strconv.Itoa(s.EventData.Status), s.EventData.VhdFile, strconv.Itoa(s.EventData.VhdType), strconv.Itoa(s.EventData.Version), strconv.FormatInt(s.EventData.Flags, 10),
+		strconv.Itoa(s.EventData.Status), s.EventData.VhdFile, s.EventData.VMID, strconv.Itoa(s.EventData.VhdType), strconv.Itoa(s.EventData.Version), strconv.FormatInt(s.EventData.Flags, 10),
 		strconv.Itoa(s.EventData.AccessMask), strconv.Itoa(s.EventData.WriteDepth), fmt.Sprint(s.EventData.GetInfoOnly),
-		fmt.Sprint(s.EventData.ReadOnly), fmt.Sprint(s.EventData.HandleContext, 10), fmt.Sprint(s.EventData.VirtualDisk, 10), fmt.Sprint(s.EventData.FileObject, 10), s.Message, s.OSPath}
+		fmt.Sprint(s.EventData.ReadOnly), fmt.Sprint(s.EventData.HandleContext), fmt.Sprint(s.EventData.VirtualDisk), fmt.Sprint(s.EventData.FileObject), s.Message, s.OSPath}
 }
 
 func (s DetectRaptor_Windows_Detection_Evtx) GetHeaders() []string {
@@ -432,7 +432,7 @@ func Process_DetectRaptor_Windows_Detection_Evtx(artifactName string, clientIden
 		tmp := DetectRaptor_Windows_Detection_Evtx{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -490,7 +490,7 @@ func Process_DetectRaptor_Windows_Detection_PowerShell_ISEAutoSave(artifactName 
 		tmp := DetectRaptor_Windows_Detection_PowerShell_ISEAutoSave{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -535,7 +535,7 @@ func (s DetectRaptor_Windows_Detection_PowerShell_PSReadline) StringArray() []st
 }
 
 func (s DetectRaptor_Windows_Detection_PowerShell_PSReadline) GetHeaders() []string {
-	return []string{"Detection_ID", "Detection_Name", "Username", "LineNumber", "Line", "RuleRegex", "FullPath", "Size", "Mtime", "Ctime", "Atime", "Btime"}
+	return []string{"Detection_ID", "Detection_Name", "Username", "LineNumber", "Line", "RuleRegex", "FullPath", "Size", "Mtime", "Ctime", "Btime"}
 }
 
 func Process_DetectRaptor_Windows_Detection_PowerShell_PSReadline(artifactName string, clientIdentifier string, inputLines []string, outputChannel chan<- []string, arguments map[string]any, logger zerolog.Logger) {
@@ -544,7 +544,7 @@ func Process_DetectRaptor_Windows_Detection_PowerShell_PSReadline(artifactName s
 		tmp := DetectRaptor_Windows_Detection_PowerShell_PSReadline{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -607,7 +607,7 @@ func Process_DetectRaptor_Windows_Detection_ZoneIdentifier(artifactName string, 
 		tmp := DetectRaptor_Windows_Detection_ZoneIdentifier{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -686,7 +686,7 @@ func Process_DetectRaptor_Windows_Detection_HijackLibsEnv_SuspiciousDLLPath(arti
 		tmp := DetectRaptor_Windows_Detection_HijackLibsEnv_SuspiciousDLLPath{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -927,7 +927,7 @@ type DetectRaptor_Windows_Detection_HijackLibsMFT struct {
 func (s DetectRaptor_Windows_Detection_HijackLibsMFT) StringArray() []string {
 	certificates := make([]string, 0)
 	for _, v := range s.DllInfo.Authenticode.Certificates {
-		certificates = append(certificates, fmt.Sprintf("| SerialNumber: %v, SignatureAlgorithm: %v, Subject: %v, Issuer: %v, NotBefore: %v, NotAfter: %v, PublicKey: %v, BasicConstraints_Critical: %v, BasicConstraints_IsCA: %v, BasicConstraints_MaxPathLen: %v, SubjetKeyID_Critical: %v, SubjectKeyId_Value: %v, AuthorityKeyIdentifier_Critical: %v, AuthorityKeyIdentifier_KeyID: %v, KeyUJsage_Critical: %v, KeyUsage_KeyUsage: %v, ExtendedKeyUsage_Critical: %v, ExtendedKeyUsage_KeyUsage: %v, CRLDistributionPoints_Critical: %v, CRLDistributionPoints_URI: %v, CertificatePolicies_Critical: %v, CertificatePolicies_Policy: %v", v.SerialNumber, v.SignatureAlgorithm, v.Subject, v.Issuer, v.NotBefore, v.NotAfter, v.PublicKey, v.Extensions.BasicConstraints.Critical, v.Extensions.BasicConstraints.IsCA, v.Extensions.BasicConstraints.MaxPathLen, v.Extensions.SubjectKeyID.Critical, v.Extensions.SubjectKeyID.Value, v.Extensions.AuthorityKeyIdentifier.Critical, v.Extensions.AuthorityKeyIdentifier.KeyID, v.Extensions.KeyUsage.Critical, v.Extensions.KeyUsage.KeyUsage, v.Extensions.ExtendedKeyUsage.Critical, v.Extensions.ExtendedKeyUsage.KeyUsage, v.Extensions.CRLDistributionPoints.Critical, v.Extensions.CRLDistributionPoints.URI, v.Extensions.CRLDistributionPoints.URI, v.Extensions.CertificatePolicies.Critical, v.Extensions.CertificatePolicies.Policy))
+		certificates = append(certificates, fmt.Sprintf("| SerialNumber: %v, SignatureAlgorithm: %v, Subject: %v, Issuer: %v, NotBefore: %v, NotAfter: %v, PublicKey: %v, BasicConstraints_Critical: %v, BasicConstraints_IsCA: %v, BasicConstraints_MaxPathLen: %v, SubjetKeyID_Critical: %v, SubjectKeyId_Value: %v, AuthorityKeyIdentifier_Critical: %v, AuthorityKeyIdentifier_KeyID: %v, KeyUJsage_Critical: %v, KeyUsage_KeyUsage: %v, ExtendedKeyUsage_Critical: %v, ExtendedKeyUsage_KeyUsage: %v, CRLDistributionPoints_Critical: %v, CRLDistributionPoints_URI: %v, CertificatePolicies_Critical: %v, CertificatePolicies_Policy: %v", v.SerialNumber, v.SignatureAlgorithm, v.Subject, v.Issuer, v.NotBefore, v.NotAfter, v.PublicKey, v.Extensions.BasicConstraints.Critical, v.Extensions.BasicConstraints.IsCA, v.Extensions.BasicConstraints.MaxPathLen, v.Extensions.SubjectKeyID.Critical, v.Extensions.SubjectKeyID.Value, v.Extensions.AuthorityKeyIdentifier.Critical, v.Extensions.AuthorityKeyIdentifier.KeyID, v.Extensions.KeyUsage.Critical, v.Extensions.KeyUsage.KeyUsage, v.Extensions.ExtendedKeyUsage.Critical, v.Extensions.ExtendedKeyUsage.KeyUsage, v.Extensions.CRLDistributionPoints.Critical, v.Extensions.CRLDistributionPoints.URI, v.Extensions.CertificatePolicies.Critical, v.Extensions.CertificatePolicies.Policy))
 	}
 
 	return []string{s.HijackLibInfo.DllName, s.HijackLibInfo.Vendor, s.HijackLibInfo.ExpectedLocation,
@@ -1007,7 +1007,7 @@ func (s DetectRaptor_Windows_Detection_HijackLibsMFT) GetHeaders() []string {
 		"Authenticode_AA_ContentType", "Authenticode_AA_MessageDigest", "Authenticode_AA_MessageDigestHex", "Authenticode_AA_ProgramName", "Authenticode_MoreInfo",
 		"Authenticode_UnauthenticatedAttributes", "Authenticode_Subject", "Authenticode_Certificates", "Authenticde_HashType", "Authenticode_ExpectedHash",
 		"Authenticode_ExpectedHashHex", "Authenticode_MD5", "Authenticode_SHA1", "Authenticode_SHA256", "Authenticode_HashMatches",
-		"Authenticode_Filename", "Authenticode_ProgramName", "Authenticode_PublisherLink", "Authenticode_MoreInfoLink", "Authenticode_IssuerName",
+		"Authenticode_Filename", "Authenticode_ProgramName", "Authenticode_PublisherLink", "Authenticode_MoreInfoLink", "Authenticode_SerialNumber", "Authenticode_IssuerName",
 		"Authenticode_SubjectName", "Authenticode_Timestamp", "Authenticode_Trusted", "Authenticode_ExtraInfo", "Hash_MD5", "Hash_SHA1", "Hash_SHA256", "Folder"}
 }
 
@@ -1017,7 +1017,7 @@ func Process_DetectRaptor_Windows_Detection_HijackLibsMFT(artifactName string, c
 		tmp := DetectRaptor_Windows_Detection_HijackLibsMFT{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -1072,7 +1072,7 @@ func Process_DetectRaptor_Windows_Detection_LolDriversVulnerable(artifactName st
 		tmp := DetectRaptor_Windows_Detection_LolDriversVulnerable{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -1125,7 +1125,7 @@ func Process_DetectRaptor_Windows_Detection_NamedPipes(artifactName string, clie
 		tmp := DetectRaptor_Windows_Detection_NamedPipes{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

@@ -25,9 +25,6 @@ func (sr ShallowRecord) StringArray() []string {
 	return []string{sr.Timestamp.String(), sr.Computer, sr.Artifact, sr.EventType, sr.EventDescription, sr.SourceUser, sr.SourceHost, sr.DestinationUser, sr.DestinationHost, sr.SourceFile, sr.MetaData}
 }
 
-// If we are parsing full artifacts to individual CSV, this will store a reference to the output channel - if one does not exist yet, we create a new channel and store it here
-var ArtifactToChannelMap = make(map[string]chan []string)
-
 // If we are doing a basic super timeline - these are the columns we will use (in order) for the output CSV
 var BaseHeaders = []string{"Timestamp", "Computer", "Artifact", "Event Type", "Event Description", "Source User", "Source Host", "Destination User", "Destination Host", "Source File", "Metadata"}
 

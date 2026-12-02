@@ -31,7 +31,7 @@ func Process_Windows_Registry_AppCompatCache(artifactName string, clientIdentifi
 		tmp := Windows_Registry_AppCompatCache{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

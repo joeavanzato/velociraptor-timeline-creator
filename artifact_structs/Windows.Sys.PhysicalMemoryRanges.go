@@ -26,7 +26,7 @@ func Process_Windows_Sys_PhysicalMemoryRanges(artifactName string, clientIdentif
 		tmp := Windows_Sys_PhysicalMemoryRanges{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

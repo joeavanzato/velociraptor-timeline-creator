@@ -178,6 +178,12 @@ type Windows_Detection_BinaryHunter struct {
 						Critical bool     `json:"Critical"`
 						Policy   []string `json:"Policy"`
 					} `json:"CertificatePolicies"`
+					SubjectAlternativeName struct {
+						Critical bool        `json:"Critical"`
+						DNS      interface{} `json:"DNS"`
+						Email    interface{} `json:"Email"`
+						IP       interface{} `json:"IP"`
+					} `json:"SubjectAlternativeName"`
 					AuthorityKeyIdentifier struct {
 						Critical bool   `json:"Critical"`
 						KeyID    string `json:"KeyId"`
@@ -213,7 +219,7 @@ type Windows_Detection_BinaryHunter struct {
 func (s Windows_Detection_BinaryHunter) StringArray() []string {
 	certificates := make([]string, 0)
 	for _, v := range s.PE.Authenticode.Certificates {
-		certificates = append(certificates, fmt.Sprintf("| SerialNumber: %v, SignatureAlgorithm: %v, Subject: %v, Issuer: %v, NotBefore: %v, NotAfter: %v, PublicKey: %v, ExtendedKeyUsage_Critical: %v, ExtendedKeyUsage_KeyUsage: %v, SubjetKeyID_Critical: %v, SubjectKeyId_Value: %v, SubjectAlternativeName_Critical: %v, SubjectAlternativeName_DNS: %v, SubjectAlternativeName_Email: %v, SubjectAlternativeName_IP: %v, AuthorityKeyIdentifier_Critical: %v, AuthorityKeyIdentifier_KeyID: %v, CRLDistributionPoints_Critical: %v, CRLDistributionPoints_URI: %v, BasicConstraints_Critical: %v, BasicConstraints_IsCA: %v, BasicConstraints_MaxPathLen: %v", v.SerialNumber, v.SignatureAlgorithm, v.Subject, v.Issuer, v.NotBefore, v.NotAfter, v.PublicKey, v.Extensions.ExtendedKeyUsage.Critical, v.Extensions.ExtendedKeyUsage.KeyUsage, v.Extensions.SubjectKeyID.Critical, v.Extensions.SubjectKeyID.Value, v.Extensions.AuthorityKeyIdentifier.Critical, v.Extensions.AuthorityKeyIdentifier.KeyID, v.Extensions.CRLDistributionPoints.Critical, v.Extensions.CRLDistributionPoints.URI, v.Extensions.BasicConstraints.Critical, v.Extensions.BasicConstraints.IsCA, v.Extensions.BasicConstraints.MaxPathLen))
+		certificates = append(certificates, fmt.Sprintf("| SerialNumber: %v, SignatureAlgorithm: %v, Subject: %v, Issuer: %v, NotBefore: %v, NotAfter: %v, PublicKey: %v, ExtendedKeyUsage_Critical: %v, ExtendedKeyUsage_KeyUsage: %v, SubjetKeyID_Critical: %v, SubjectKeyId_Value: %v, SubjectAlternativeName_Critical: %v, SubjectAlternativeName_DNS: %v, SubjectAlternativeName_Email: %v, SubjectAlternativeName_IP: %v, AuthorityKeyIdentifier_Critical: %v, AuthorityKeyIdentifier_KeyID: %v, CRLDistributionPoints_Critical: %v, CRLDistributionPoints_URI: %v, BasicConstraints_Critical: %v, BasicConstraints_IsCA: %v, BasicConstraints_MaxPathLen: %v", v.SerialNumber, v.SignatureAlgorithm, v.Subject, v.Issuer, v.NotBefore, v.NotAfter, v.PublicKey, v.Extensions.ExtendedKeyUsage.Critical, v.Extensions.ExtendedKeyUsage.KeyUsage, v.Extensions.SubjectKeyID.Critical, v.Extensions.SubjectKeyID.Value, v.Extensions.SubjectAlternativeName.Critical, v.Extensions.SubjectAlternativeName.DNS, v.Extensions.SubjectAlternativeName.Email, v.Extensions.SubjectAlternativeName.IP, v.Extensions.AuthorityKeyIdentifier.Critical, v.Extensions.AuthorityKeyIdentifier.KeyID, v.Extensions.CRLDistributionPoints.Critical, v.Extensions.CRLDistributionPoints.URI, v.Extensions.BasicConstraints.Critical, v.Extensions.BasicConstraints.IsCA, v.Extensions.BasicConstraints.MaxPathLen))
 	}
 	sections := make([]string, 0)
 	for _, v := range s.PE.Sections {
@@ -226,7 +232,7 @@ func (s Windows_Detection_BinaryHunter) StringArray() []string {
 
 	return []string{
 		// File Struct
-		s.File.OSPath, strconv.Itoa(s.File.Size), s.File.Timestamps.Mtime.String(), s.File.Timestamps.Atime.String(), s.File.Timestamps.Ctime.String(), s.File.Timestamps.Btime.String(),
+		s.File.OSPath, s.File.Name, strconv.Itoa(s.File.Size), s.File.Timestamps.Mtime.String(), s.File.Timestamps.Atime.String(), s.File.Timestamps.Ctime.String(), s.File.Timestamps.Btime.String(),
 
 		s.Hash.MD5, s.Hash.SHA1, s.Hash.SHA256,
 
@@ -308,7 +314,7 @@ func (s Windows_Detection_BinaryHunter) GetHeaders() []string {
 		"Authenticode_AA_ContentType", "Authenticode_AA_MessageDigest", "Authenticode_AA_MessageDigestHex", "Authenticode_AA_ProgramName", "Authenticode_MoreInfo",
 		"Authenticode_UnauthenticatedAttributes", "Authenticode_Subject", "Authenticode_Certificates", "Authenticde_HashType", "Authenticode_ExpectedHash",
 		"Authenticode_ExpectedHashHex", "Authenticode_MD5", "Authenticode_SHA1", "Authenticode_SHA256", "Authenticode_HashMatches",
-		"Authenticode_Filename", "Authenticode_ProgramName", "Authenticode_PublisherLink", "Authenticode_MoreInfoLink", "Authenticode_IssuerName",
+		"Authenticode_Filename", "Authenticode_ProgramName", "Authenticode_PublisherLink", "Authenticode_MoreInfoLink", "Authenticode_SerialNumber", "Authenticode_IssuerName",
 		"Authenticode_SubjectName", "Authenticode_Timestamp", "Authenticode_Trusted", "Authenticode_ExtraInfo"}
 }
 
@@ -318,7 +324,7 @@ func Process_Windows_Detection_BinaryHunter(artifactName string, clientIdentifie
 		tmp := Windows_Detection_BinaryHunter{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

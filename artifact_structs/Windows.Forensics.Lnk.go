@@ -98,7 +98,7 @@ func Process_Windows_Forensics_Lnk(artifactName string, clientIdentifier string,
 		tmp := Windows_Forensics_Lnk{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

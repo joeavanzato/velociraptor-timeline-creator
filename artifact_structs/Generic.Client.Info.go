@@ -30,7 +30,7 @@ func Process_Generic_Client_Info_Users(artifactName string, clientIdentifier str
 		tmp := Generic_Client_Info_Users{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -86,7 +86,7 @@ func Process_Generic_Client_Info_BasicInformation(artifactName string, clientIde
 		tmp := Generic_Client_Info_BasicInformation{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -105,15 +105,16 @@ type Generic_Client_Info_WindowsInfo struct {
 		TotalPhysicalMemory string `json:"TotalPhysicalMemory"`
 		DomainRole          string `json:"DomainRole"`
 	} `json:"Computer Info"`
-	NetworkInfo []struct {
-		Caption              string `json:"Caption"`
-		IPAddresses          string `json:"IPAddresses"`
-		IPSubnet             string `json:"IPSubnet"`
-		MACAddress           string `json:"MACAddress"`
-		DefaultIPGateway     string `json:"DefaultIPGateway"`
-		DNSHostName          string `json:"DNSHostName"`
-		DNSServerSearchOrder string `json:"DNSServerSearchOrder"`
-	} `json:"Network Info"`
+	// A single adapter is emitted as one object rather than a one-element list
+	NetworkInfo OneOrMany[struct {
+		Caption              FlexString `json:"Caption"`
+		IPAddresses          FlexString `json:"IPAddresses"`
+		IPSubnet             FlexString `json:"IPSubnet"`
+		MACAddress           FlexString `json:"MACAddress"`
+		DefaultIPGateway     FlexString `json:"DefaultIPGateway"`
+		DNSHostName          FlexString `json:"DNSHostName"`
+		DNSServerSearchOrder FlexString `json:"DNSServerSearchOrder"`
+	}] `json:"Network Info"`
 }
 
 func (s Generic_Client_Info_WindowsInfo) StringArray() []string {
@@ -135,7 +136,7 @@ func Process_Generic_Client_Info_WindowsInfo(artifactName string, clientIdentifi
 		tmp := Generic_Client_Info_WindowsInfo{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

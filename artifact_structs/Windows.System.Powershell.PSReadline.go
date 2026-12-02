@@ -37,7 +37,7 @@ func Process_Windows_System_Powershell_PSReadline(artifactName string, clientIde
 		tmp := Windows_System_Powershell_PSReadline{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

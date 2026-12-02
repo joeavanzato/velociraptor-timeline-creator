@@ -53,7 +53,7 @@ type Exchange_Windows_Registry_ScheduledTasks struct {
 					} `json:"Principal"`
 				} `json:"Principals"`
 				Settings struct {
-					AllowHardTerminate         string `json:"StopIfGoingOnBatteries"`
+					AllowHardTerminate         string `json:"AllowHardTerminate"`
 					Priority                   string `json:"Priority"`
 					StopIfGoingOnBatteries     string `json:"StopIfGoingOnBatteries"`
 					ExecutionTimeLimit         string `json:"ExecutionTimeLimit"`
@@ -151,7 +151,7 @@ func Process_Exchange_Windows_Registry_ScheduledTasks(artifactName string, clien
 		tmp := Exchange_Windows_Registry_ScheduledTasks{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

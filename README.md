@@ -21,6 +21,21 @@ By default, only a subset of artifacts (listed below) are parsed into the super-
   * ```velo-timeline-creator.exe -velodir "C:\velodatastore" -artifactdump```
   * ```velo-timeline-creator.exe -velodir "C:\velodatastore" -artifactdump -mftlight```
   * ```velo-timeline-creator.exe -velodir "C:\velodatastore" -artifactdump -mftfull```
+* Doing either of the above against Velociraptor Offline Collections instead of a server data store
+  * ```velo-timeline-creator.exe -velodir "C:\cases\Collection-host1.zip"```
+  * ```velo-timeline-creator.exe -velodir "C:\cases\collections" -artifactdump```
+  * ```velo-timeline-creator.exe -velodir "C:\cases\Collection-host1.zip" -password "MyCollectorPassword"```
+
+### Offline Collections
+`-velodir` accepts any of:
+* A Velociraptor server data store directory (contains `clients\`)
+* A single Offline Collection zip
+* An extracted Offline Collection directory (contains `results\`)
+* A directory containing any number of Offline Collection zips and/or extracted collection directories
+
+Zips are read in place - nothing is extracted to disk and `uploads/` is never touched. Each collection is identified by the `Hostname` in its `client_info.json` (falling back to the zip/directory name), so multiple collections from the same host are merged into that host's super-timeline.
+
+Password-encrypted collections are decrypted in-line by providing `-password` (the same password is tried against every encrypted zip in a directory - collections that fail are logged and skipped). X509/PGP encrypted collections use a random password protected by the server certificate, so import/decrypt those via the Velociraptor server first.
 
 ### MFT 
 Since MFT can be a very 'heavy' artifact, we exclude related artifacts by default and only parse these when -mftlight or -mftfull is enabled at the command-line.

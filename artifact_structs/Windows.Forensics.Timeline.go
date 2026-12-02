@@ -18,7 +18,7 @@ type Windows_Forensics_Timeline struct {
 }
 
 func (s Windows_Forensics_Timeline) StringArray() []string {
-	return []string{s.Application, s.User, s.LastModifiedTime.String()}
+	return []string{s.Application, s.User, s.LastModifiedTime.String(), strconv.Itoa(s.LastExecutionTS)}
 }
 
 func (s Windows_Forensics_Timeline) GetHeaders() []string {
@@ -31,7 +31,7 @@ func Process_Windows_Forensics_Timeline(artifactName string, clientIdentifier st
 		tmp := Windows_Forensics_Timeline{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		timeField := time.Now()

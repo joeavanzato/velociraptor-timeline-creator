@@ -29,7 +29,7 @@ func Process_Windows_Network_ListeningPorts(artifactName string, clientIdentifie
 		tmp := Windows_Network_ListeningPorts{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

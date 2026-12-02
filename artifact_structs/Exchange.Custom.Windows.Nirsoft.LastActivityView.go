@@ -33,7 +33,7 @@ func Process_Exchange_Custom_Windows_Nirsoft_LastActivityView(artifactName strin
 		tmp := Exchange_Custom_Windows_Nirsoft_LastActivityView{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("1/02/2006 15:04:05 PM", tmp.ActionTime)

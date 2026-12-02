@@ -52,7 +52,7 @@ func Process_Windows_NTFS_MFT(artifactName string, clientIdentifier string, inpu
 		tmp := Windows_NTFS_MFT{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 

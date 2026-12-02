@@ -2,6 +2,7 @@ package artifact_structs
 
 import (
 	"encoding/json"
+	"fmt"
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/rs/zerolog"
 )
@@ -11,7 +12,7 @@ type Exchange_Windows_Forensics_PersistenceSniper struct {
 	Technique       string `json:"Technique"`
 	Classification  string `json:"Classification"`
 	Path            string `json:"Path"`
-	Value           string `json:"Value"`
+	Value           any    `json:"Value"`
 	AccessGained    string `json:"Access Gained"`
 	Note            string `json:"Note"`
 	Reference       string `json:"Reference"`
@@ -22,7 +23,7 @@ type Exchange_Windows_Forensics_PersistenceSniper struct {
 }
 
 func (s Exchange_Windows_Forensics_PersistenceSniper) StringArray() []string {
-	return []string{s.Hostname, s.Technique, s.Classification, s.Path, s.Value, s.AccessGained, s.Note, s.Reference, s.Signature, s.IsBuiltinBinary, s.IsLolbin, s.VTEntries}
+	return []string{s.Hostname, s.Technique, s.Classification, s.Path, fmt.Sprint(s.Value), s.AccessGained, s.Note, s.Reference, s.Signature, s.IsBuiltinBinary, s.IsLolbin, s.VTEntries}
 }
 
 func (s Exchange_Windows_Forensics_PersistenceSniper) GetHeaders() []string {
@@ -35,7 +36,7 @@ func Process_Exchange_Windows_Forensics_PersistenceSniper(artifactName string, c
 		tmp := Exchange_Windows_Forensics_PersistenceSniper{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

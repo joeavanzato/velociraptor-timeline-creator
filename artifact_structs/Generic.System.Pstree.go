@@ -137,7 +137,7 @@ func Process_Generic_System_Pstree(artifactName string, clientIdentifier string,
 		tmp := Generic_System_Pstree{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 

@@ -44,7 +44,7 @@ func (s Windows_Persistence_PermanentWMIEvents) StringArray() []string {
 
 func (s Windows_Persistence_PermanentWMIEvents) GetHeaders() []string {
 	return []string{"Consumer_Category", "Consumer_CreatorSID", "Consumer_EventID", "Consumer_EventType", "Consumer_InsertionStringTemplates", "Consumer_MachineName", "Consumer_MaximumQueueSize", "Consumer_Name",
-		"Consumer_NameOfRawDataProperty", "Consumer_NameOfUserSIDProperty", "Consumer_SourceName", "Consumer_UNCServerName", "Filter_CreatorSID", "Filter_EventAccess", "Filter_EventNamespace", "Filter_Name", "Filter_Query",
+		"Consumer_NameOfRawDataProperty", "Consumer_NameOfUserSIDProperty", "Consumer_NumberOfInsertionStrings", "Consumer_SourceName", "Consumer_UNCServerName", "Filter_CreatorSID", "Filter_EventAccess", "Filter_EventNamespace", "Filter_Name", "Filter_Query",
 		"Filter_QueryLanguage", "Namespace"}
 }
 
@@ -54,7 +54,7 @@ func Process_Windows_Persistence_PermanentWMIEvents(artifactName string, clientI
 		tmp := Windows_Persistence_PermanentWMIEvents{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

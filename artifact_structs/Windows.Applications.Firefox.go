@@ -41,7 +41,7 @@ func Process_Windows_Applications_Firefox_Downloads(artifactName string, clientI
 		tmp := Windows_Applications_Firefox_Downloads{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -93,7 +93,7 @@ func Process_Windows_Applications_Firefox_History(artifactName string, clientIde
 		tmp := Windows_Applications_Firefox_History{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

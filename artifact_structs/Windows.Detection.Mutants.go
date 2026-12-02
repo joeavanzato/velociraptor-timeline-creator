@@ -29,7 +29,7 @@ func Process_Windows_Detection_Mutants_Handles(artifactName string, clientIdenti
 		tmp := Windows_Detection_Mutants_Handles{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 
@@ -60,7 +60,7 @@ func Process_Windows_Detection_Mutants_ObjectTree(artifactName string, clientIde
 		tmp := Windows_Detection_Mutants_ObjectTree{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 

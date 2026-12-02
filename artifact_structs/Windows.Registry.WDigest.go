@@ -31,7 +31,7 @@ func Process_Windows_Registry_WDigest(artifactName string, clientIdentifier stri
 		tmp := Windows_Registry_WDigest{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 

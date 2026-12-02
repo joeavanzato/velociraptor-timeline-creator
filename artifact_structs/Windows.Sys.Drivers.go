@@ -65,7 +65,7 @@ func Process_Windows_Sys_Drivers_SignedDrivers(artifactName string, clientIdenti
 		tmp := Windows_Sys_Drivers_SignedDrivers{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		// time format: 20060621000000.******+***
@@ -171,7 +171,7 @@ func Process_Windows_Sys_Drivers_RunningDrivers(artifactName string, clientIdent
 		tmp := Windows_Sys_Drivers_RunningDrivers{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		// time format: 20060621000000.******+***
@@ -195,7 +195,7 @@ func Process_Windows_Sys_Drivers_RunningDrivers(artifactName string, clientIdent
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       tmp.PathName,
-			MetaData:         fmt.Sprintf("Description: %v, MD5: %v, DeviceName: %v, Started: %v, DesktopInteract: %v", tmp.Description, tmp.Hashes.MD5, tmp.Started, tmp.DesktopInteract),
+			MetaData:         fmt.Sprintf("Description: %v, MD5: %v, DisplayName: %v, Started: %v, DesktopInteract: %v", tmp.Description, tmp.Hashes.MD5, tmp.DisplayName, tmp.Started, tmp.DesktopInteract),
 		}
 		outputChannel <- tmp2.StringArray()
 	}

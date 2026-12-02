@@ -30,7 +30,7 @@ func Process_Windows_Forensics_PartitionTable(artifactName string, clientIdentif
 		tmp := Windows_Forensics_PartitionTable{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

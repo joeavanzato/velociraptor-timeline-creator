@@ -32,7 +32,7 @@ func Process_Exchange_Windows_Registry_CapabilityAccessManager(artifactName stri
 		tmp := Exchange_Windows_Registry_CapabilityAccessManager{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

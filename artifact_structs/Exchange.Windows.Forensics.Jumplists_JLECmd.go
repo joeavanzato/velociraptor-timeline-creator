@@ -48,7 +48,7 @@ func Process_Exchange_Windows_Forensics_Jumplists_JLECmd(artifactName string, cl
 		tmp := Exchange_Windows_Forensics_Jumplists_JLECmd{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("2006-01-02 15:04:05", tmp.SourceCreated)

@@ -31,7 +31,7 @@ func Process_Exchange_Windows_Sys_LoggedInUsers(artifactName string, clientIdent
 		tmp := Exchange_Windows_Sys_LoggedInUsers{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

@@ -328,7 +328,7 @@ func (s Exchange_Windows_System_PrinterDriver_BinaryCheck) GetHeaders() []string
 		"Authenticode_AA_ContentType", "Authenticode_AA_MessageDigest", "Authenticode_AA_MessageDigestHex", "Authenticode_AA_ProgramName", "Authenticode_MoreInfo",
 		"Authenticode_UnauthenticatedAttributes", "Authenticode_Subject", "Authenticode_Certificates", "Authenticde_HashType", "Authenticode_ExpectedHash",
 		"Authenticode_ExpectedHashHex", "Authenticode_MD5", "Authenticode_SHA1", "Authenticode_SHA256", "Authenticode_HashMatches",
-		"Authenticode_Filename", "Authenticode_ProgramName", "Authenticode_PublisherLink", "Authenticode_MoreInfoLink", "Authenticode_IssuerName",
+		"Authenticode_Filename", "Authenticode_ProgramName", "Authenticode_PublisherLink", "Authenticode_MoreInfoLink", "Authenticode_SerialNumber", "Authenticode_IssuerName",
 		"Authenticode_SubjectName", "Authenticode_Timestamp", "Authenticode_Trusted", "Authenticode_ExtraInfo"}
 }
 
@@ -338,7 +338,7 @@ func Process_Exchange_Windows_System_PrinterDriver_BinaryCheck(artifactName stri
 		tmp := Exchange_Windows_System_PrinterDriver_BinaryCheck{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 
@@ -386,7 +386,7 @@ func Process_Exchange_Windows_System_PrinterDriver(artifactName string, clientId
 		tmp := Exchange_Windows_System_PrinterDriver{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 
