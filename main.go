@@ -100,6 +100,7 @@ func ProcessArtifactFile(src ArtifactSource, arguments map[string]any, artifactW
 	defer artifactWaiter.Done()
 
 	_, implemented := vars.ImplementedArtifacts[src.Artifact]
+	implemented = implemented || artifact_structs.HasUnixTimelineParser(src.Artifact)
 	if !implemented && !arguments["artifactdump"].(bool) {
 		logger.Info().Msgf("Skipping (not implemented): %v", src)
 		return
@@ -585,6 +586,9 @@ func SendRecordsToAppropriateBus(logger zerolog.Logger, records []string, record
 		// RoleIds, Chained Databases and Uploads have no timestamps - dump only
 	} else if !arguments["artifactdump"].(bool) && artifactName == "Windows.System.WMIProviders" {
 		// No timestamps - dump only
+	} else if !arguments["artifactdump"].(bool) && artifact_structs.HasUnixTimelineParser(artifactName) {
+		// Linux/macOS parsers (artifact_structs/unix_timeline.go), dispatched by artifact and source
+		artifact_structs.ProcessUnixTimeline(artifactName, source, clientIdentifier, records, recordOutputChannel, logger)
 	} else if arguments["artifactdump"].(bool) {
 		// safety check to ensure we are attempting to actually dump artifacts
 		artifact_structs.Process_Generic_Artifact(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger, genericHeaders)
