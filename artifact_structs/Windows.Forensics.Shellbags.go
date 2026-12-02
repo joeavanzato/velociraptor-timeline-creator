@@ -104,6 +104,7 @@ func Process_Windows_Forensics_Shellbags(artifactName string, clientIdentifier s
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Parsed.ShellBag.Extension.LastAccessed,
+			TimestampDesc:    "Accessed",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -115,6 +116,6 @@ func Process_Windows_Forensics_Shellbags(artifactName string, clientIdentifier s
 			SourceFile:       tmp.Parsed.ShellBag.Extension.LongName,
 			MetaData:         fmt.Sprintf("LastModified: %v, LastAccessed: %v, Created: %v, ", tmp.ModTime, tmp.Parsed.ShellBag.Extension.LastAccessed, tmp.Parsed.ShellBag.Extension.CreateDate),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

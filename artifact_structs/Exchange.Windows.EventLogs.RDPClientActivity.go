@@ -46,6 +46,7 @@ func Process_Exchange_Windows_EventLogs_RDPClientActivity(artifactName string, c
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Start,
+			TimestampDesc:    "Started",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -57,6 +58,6 @@ func Process_Exchange_Windows_EventLogs_RDPClientActivity(artifactName string, c
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("Duration: %v, ConnectedDomain: %v, DisconnectReason: %v", floatString(tmp.Duration), tmp.ConnectedDomain, tmp.DisconnectReason),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

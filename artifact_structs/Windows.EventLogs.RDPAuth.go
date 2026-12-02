@@ -47,17 +47,18 @@ func Process_Windows_EventLogs_RDPAuth(artifactName string, clientIdentifier str
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.EventTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
 			EventDescription: "",
 			SourceUser:       tmp.UserName,
-			SourceHost:       tmp.SourceIP,
+			SourceIP:         tmp.SourceIP,
 			DestinationUser:  tmp.UserName,
 			DestinationHost:  tmp.Computer,
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("Domain: %v, Description: %v, LogonType: %v", tmp.DomainName, tmp.Description, tmp.LogonType),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

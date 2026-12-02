@@ -40,6 +40,7 @@ func Process_Generic_Applications_Office_Keywords(artifactName string, clientIde
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.OfficeMtime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -51,6 +52,6 @@ func Process_Generic_Applications_Office_Keywords(artifactName string, clientIde
 			SourceFile:       tmp.OfficePath,
 			MetaData:         fmt.Sprintf(""),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

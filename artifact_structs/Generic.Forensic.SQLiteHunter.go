@@ -41,6 +41,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_Bookmarks(artifactNa
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.DateAdded,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Chromium Bookmark Added",
@@ -52,7 +53,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_Bookmarks(artifactNa
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Name: %v, Last Used: %v, Type: %v", tmp.Name, tmp.DateLastUsed, tmp.Type),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -98,6 +99,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_Favicons(artifactNam
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastUpdated,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Chromium Favicon Updated",
@@ -109,7 +111,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_Favicons(artifactNam
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Favicon URL: %v", tmp.FaviconURL),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -163,6 +165,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Downloads(ar
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.StartTime,
+			TimestampDesc:    "Started",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Chromium Download Started",
@@ -174,7 +177,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Downloads(ar
 			SourceFile:       tmp.TargetPath,
 			MetaData:         fmt.Sprintf("Total Bytes: %v, State: %v, Danger Type: %v, Referer: %v", tmp.TotalBytes, tmp.State, tmp.DangerType, tmp.ReferrerURL),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -211,6 +214,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Keywords(art
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastVisitedTime,
+			TimestampDesc:    "Visited",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Chromium Keyword Last Visit",
@@ -222,7 +226,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Keywords(art
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Search Term: %v, Title: %v", tmp.KeywordSearchTerm, tmp.Title),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -264,6 +268,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Visits(artif
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.VisitTime,
+			TimestampDesc:    "Visited",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Chromium History Visit",
@@ -275,7 +280,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Visits(artif
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Title: %v, Visit Count: %v, Visit Duration: %v, Hidden: %v", tmp.URLTitle, tmp.VisitCount, floatString(tmp.VisitDurationInSeconds), tmp.Hidden),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -316,6 +321,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_Shortcuts(artifactNa
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastAccessTime,
+			TimestampDesc:    "Accessed",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Chromium Shortcut Accessed",
@@ -327,7 +333,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_Shortcuts(artifactNa
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Text Typed: %v, Fill Content: %v, Times Selected: %v, Keyword: %v", tmp.TextTyped, tmp.FillIntoEdit, tmp.TimesSelectedByUser, tmp.Keyword),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -367,6 +373,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Cookies(artifactName string, 
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastAccessedTime,
+			TimestampDesc:    "Accessed",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Cookie Accessed (Firefox)",
@@ -378,7 +385,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Cookies(artifactName string, 
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Created: %v, Is Secure: %v, Is HTTP Only: %v, Name: %v", tmp.CreationTime, tmp.IsSecure, tmp.IsHTTPOnly, tmp.Name),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -416,6 +423,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Form_History(artifactName str
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastUsed,
+			TimestampDesc:    "Accessed",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Form Last Used (Firefox)",
@@ -427,7 +435,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Form_History(artifactName str
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Field Name: %v, First Used: %v, Value: %v", tmp.FieldName, tmp.FirstUsed, tmp.Value),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -481,6 +489,7 @@ func Process_Generic_Forensic_SQLiteHunter_IE_Edge_WebCache_All_Data(artifactNam
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.AccessedTime,
+			TimestampDesc:    "Accessed",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "IE/Edge WebCache Access",
@@ -492,7 +501,7 @@ func Process_Generic_Forensic_SQLiteHunter_IE_Edge_WebCache_All_Data(artifactNam
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("File Name: %v, Creation Time: %v", tmp.Filename, tmp.CreationTime),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -527,6 +536,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_Gt
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastModified,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Search Service Entry Modified",
@@ -538,7 +548,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_Gt
 			SourceFile:       tmp.FileName,
 			MetaData:         fmt.Sprintf(""),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -622,6 +632,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_Pr
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.DateAccessed,
+			TimestampDesc:    "Accessed",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Search Service Property Accessed",
@@ -633,7 +644,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_Pr
 			SourceFile:       tmp.ItemFolderPathDisplay,
 			MetaData:         fmt.Sprintf("Owner: %v, Created: %v", tmp.FileOwner, tmp.DateCreated),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -864,6 +875,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Favicons(artifactName string,
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Expiration,
+			TimestampDesc:    "Expires",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Firefox Favicon Expires",
@@ -875,7 +887,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Favicons(artifactName string,
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("FaviconURL: %v", tmp.FaviconURL),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -915,6 +927,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Places(artifactName string, c
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.DateAdded,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Firefox Place Added",
@@ -926,7 +939,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Places(artifactName string, c
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Date Modified: %v, Title: %v", tmp.LastModified, tmp.Title),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -961,6 +974,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Places_Downloads(artifactName
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.DateAdded,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Firefox Place Download Added",
@@ -968,11 +982,12 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Places_Downloads(artifactName
 			SourceUser:       "",
 			SourceHost:       "",
 			DestinationUser:  "",
-			DestinationHost:  tmp.Content,
-			SourceFile:       tmp.OSPath,
+			DestinationHost:  "",
+			SourceFile:       tmp.Content, // the downloaded file's saved location (not a host)
+			EvidencePath:     tmp.OSPath,
 			MetaData:         fmt.Sprintf("Date Modified: %v", tmp.LastModified),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -1017,6 +1032,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Places_History(artifactName s
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.LastVisitDate,
+			TimestampDesc:    "Visited",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Firefox Places History Visit",
@@ -1028,7 +1044,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Places_History(artifactName s
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Title: %v, Description: %v, VisitType: %v, Typed: %v, Hidden: %v", tmp.Title, tmp.Description, tmp.VisitType, tmp.Typed, tmp.Hidden),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -1062,6 +1078,7 @@ func Process_Generic_Forensic_SQLiteHunter_IE_Edge_WebCache_Highlights(artifactN
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.AccessedTime,
+			TimestampDesc:    "Accessed",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "IE/Edge WebCache Highlight Access",
@@ -1073,6 +1090,6 @@ func Process_Generic_Forensic_SQLiteHunter_IE_Edge_WebCache_Highlights(artifactN
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("ModifiedTime: %v, ExpiryTime: %v", tmp.ModifiedTime, tmp.ExpiryTime),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

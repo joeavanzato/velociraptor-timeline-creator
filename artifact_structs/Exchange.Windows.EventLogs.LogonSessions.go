@@ -50,19 +50,20 @@ func Process_Exchange_Windows_EventLogs_LogonSessions(artifactName string, clien
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Start,
+			TimestampDesc:    "Started",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
 			EventDescription: "",
-			SourceUser:       fmt.Sprint(tmp.SubjectUserName),
-			SourceHost:       fmt.Sprintf("%v, %v", tmp.SourceHost, tmp.IPAddress),
-			DestinationUser:  fmt.Sprint(tmp.TargetUserName),
-			DestinationHost:  "",
+			SourceUser:       JoinUnique(tmp.SubjectUserName),
+			SourceIP:         JoinUnique(tmp.IPAddress),
+			DestinationUser:  JoinUnique(tmp.TargetUserName),
+			DestinationHost:  tmp.SourceHost, // the artifact names System.Computer "SourceHost" - it is the logon target
 			SourceFile:       "",
 			// TargetLogonId keeps distinct sessions that share a start second, user and IP from collapsing in the writer's dedupe
 			MetaData: fmt.Sprintf("LogonProcess: %v, LogonType: %v, TargetDomain: %v, TargetLogonId: %v, End: %v, Duration: %v",
 				tmp.LogonProcessName, tmp.LogonType, tmp.TargetDomainName, tmp.TargetLogonID, tmp.End, floatString(tmp.Duration)),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

@@ -41,7 +41,7 @@ func Process_Exchange_Windows_Applications_LECmd(artifactName string, clientIden
 		}
 		parsedTime, terr := time.Parse("2006-01-02 15:04:05", tmp.SourceCreated)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -51,6 +51,7 @@ func Process_Exchange_Windows_Applications_LECmd(artifactName string, clientIden
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -62,6 +63,6 @@ func Process_Exchange_Windows_Applications_LECmd(artifactName string, clientIden
 			SourceFile:       tmp.SourceFile,
 			MetaData:         fmt.Sprintf("LocalPath: %v, Modified: %v, TargetCreated: %v", tmp.LocalPath, tmp.SourceModified, tmp.TargetCreated),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

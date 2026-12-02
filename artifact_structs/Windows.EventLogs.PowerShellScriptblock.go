@@ -50,17 +50,17 @@ func Process_Windows_EventLogs_PowerShellScriptblock(artifactName string, client
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.EventTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
 			EventDescription: "",
 			SourceUser:       "",
-			SourceHost:       tmp.Computer,
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       tmp.Path,
 			MetaData:         fmt.Sprintf("ScriptBlock: %v", tmp.ScriptBlockText),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

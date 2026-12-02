@@ -45,6 +45,7 @@ func Process_Windows_Analysis_EvidenceOfDownload(artifactName string, clientIden
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Mtime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -56,6 +57,6 @@ func Process_Windows_Analysis_EvidenceOfDownload(artifactName string, clientIden
 			SourceFile:       tmp.DownloadedFilePath,
 			MetaData:         fmt.Sprintf("Referer URL: %v, Host URL: %v, MD5: %v, Zone ID: %v", tmp.ReferrerURL, tmp.HostURL, tmp.FileHash.MD5, tmp.ZoneID),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

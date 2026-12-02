@@ -45,6 +45,7 @@ func Process_Windows_Sys_Programs(artifactName string, clientIdentifier string, 
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.KeyLastWriteTimestamp,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -56,6 +57,6 @@ func Process_Windows_Sys_Programs(artifactName string, clientIdentifier string, 
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("Name: %v, DisplayName: %v, InstallLocation: %v, Uninstall String: %v", tmp.KeyName, tmp.DisplayName, tmp.InstallLocation, tmp.UninstallString),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

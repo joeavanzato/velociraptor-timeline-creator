@@ -47,6 +47,7 @@ func Process_Windows_Forensics_CertUtil(artifactName string, clientIdentifier st
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.DownloadTime,
+			TimestampDesc:    "Downloaded",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -58,6 +59,6 @@ func Process_Windows_Forensics_CertUtil(artifactName string, clientIdentifier st
 			SourceFile:       tmp.MetadataFile,
 			MetaData:         fmt.Sprintf("URL: %v", tmp.URL),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

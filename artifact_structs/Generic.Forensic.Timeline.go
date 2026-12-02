@@ -44,6 +44,7 @@ func Process_Generic_Forensic_Timeline(artifactName string, clientIdentifier str
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Mtime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -55,6 +56,6 @@ func Process_Generic_Forensic_Timeline(artifactName string, clientIdentifier str
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("MD5: %v, Atime: %v, Ctime: %v, Mode: %v", tmp.Md5, tmp.Atime, tmp.Ctime, tmp.Mode),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

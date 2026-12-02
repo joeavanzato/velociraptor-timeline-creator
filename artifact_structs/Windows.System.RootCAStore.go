@@ -55,6 +55,7 @@ func Process_Windows_System_RootCAStore(artifactName string, clientIdentifier st
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.ModTime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -66,7 +67,7 @@ func Process_Windows_System_RootCAStore(artifactName string, clientIdentifier st
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("Name: %v, Fingerprint: %v, Certificate_Subject: %v, Certificate_Issuer: %v", tmp.Name, tmp.FingerPrint, tmp.Certificate.Subject, tmp.Certificate.Issuer),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 
 	}
 }

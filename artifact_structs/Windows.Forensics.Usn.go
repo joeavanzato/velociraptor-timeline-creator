@@ -47,6 +47,7 @@ func Process_Windows_Forensics_Usn(artifactName string, clientIdentifier string,
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Timestamp,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -58,6 +59,6 @@ func Process_Windows_Forensics_Usn(artifactName string, clientIdentifier string,
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Reason: %v, FileAttributes: %v, MFTId: %v", tmp.Reason, tmp.FileAttributes, tmp.MFTId),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

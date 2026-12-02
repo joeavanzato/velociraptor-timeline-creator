@@ -56,8 +56,28 @@ func CloseChannelWhenDone(c chan []string, wg *sync.WaitGroup) {
 }
 
 func BuildAndSendArtifactRecord(timestamp string, clientID string, hostname string, record []string, channel chan<- []string) {
-	r := append([]string{timestamp, clientID, hostname}, record...)
+	r := append([]string{NormalizeTimestamp(timestamp), clientID, hostname}, record...)
 	channel <- r
+}
+
+// goTimeLayout is time.Time.String()'s format, which parsers use for the -artifactdump Time column
+const goTimeLayout = "2006-01-02 15:04:05.999999999 -0700 MST"
+
+// NormalizeTimestamp rewrites a time.Time.String() or RFC 3339 value in vars.TimestampLayout (UTC, unset times blank).
+// Anything else is returned unchanged.
+func NormalizeTimestamp(s string) string {
+	if s == "" {
+		return s
+	}
+	if i := strings.Index(s, " m="); i >= 0 {
+		s = s[:i] // monotonic clock reading that time.Now() values carry
+	}
+	for _, layout := range []string{goTimeLayout, time.RFC3339Nano} {
+		if t, err := time.Parse(layout, s); err == nil {
+			return vars.FormatTimestamp(t)
+		}
+	}
+	return s
 }
 
 func GetStructHeadersAsStringSlice(s interface{}) []string {

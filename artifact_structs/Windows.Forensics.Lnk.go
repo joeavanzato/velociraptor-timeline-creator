@@ -106,6 +106,7 @@ func Process_Windows_Forensics_Lnk(artifactName string, clientIdentifier string,
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.SourceFile.Mtime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -117,6 +118,6 @@ func Process_Windows_Forensics_Lnk(artifactName string, clientIdentifier string,
 			SourceFile:       tmp.SourceFile.OSPath,
 			MetaData:         fmt.Sprintf("LinkTarget: %v, Arguments: %v, Created: %v, Access: %v", tmp.StringData.TargetPath, tmp.StringData.Arguments, tmp.ShellLinkHeader.CreationTime, tmp.ShellLinkHeader.AccessTime),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

@@ -37,25 +37,21 @@ func Process_Windows_EventLogs_ExplicitLogon(artifactName string, clientIdentifi
 			logger.Error().Msg(err.Error())
 			continue
 		}
-		sourceHost := ""
-		if ip := string(tmp.EventData.IpAddress); ip != "" && ip != "-" {
-			sourceHost = fmt.Sprintf("%v:%v", ip, tmp.EventData.IpPort)
-		}
 		record := vars.ShallowRecord{
 			Timestamp:        tmp.EventTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
 			EventDescription: "",
 			SourceUser:       domainUser(tmp.SubjectDomainName, tmp.SubjectUserName),
-			SourceHost:       sourceHost,
 			DestinationUser:  domainUser(tmp.TargetDomainName, tmp.TargetUserName),
 			DestinationHost:  tmp.TargetServerName,
 			SourceFile:       "",
 			MetaData: fmt.Sprintf("ProcessName: %v, ProcessId: %v, SubjectUserSid: %v, SubjectLogonId: %v, TargetInfo: %v, EventID: %v, EventRecordID: %v",
 				tmp.ProcessName, tmp.EventData.ProcessId, tmp.EventData.SubjectUserSid, tmp.EventData.SubjectLogonId, tmp.EventData.TargetInfo, tmp.EventID, tmp.EventRecordID),
 		}
-		outputChannel <- record.StringArray()
+		outputChannel <- withCommonFields(record, line).StringArray()
 	}
 }
 

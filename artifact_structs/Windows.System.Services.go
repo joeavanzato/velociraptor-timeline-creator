@@ -66,18 +66,17 @@ func Process_Windows_System_Service(artifactName string, clientIdentifier string
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Created,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
 			EventDescription: "",
 			SourceUser:       tmp.UserAccount,
-			SourceHost:       clientIdentifier,
 			DestinationUser:  tmp.UserAccount,
-			DestinationHost:  clientIdentifier,
 			SourceFile:       tmp.AbsoluteExePath,
 			MetaData:         fmt.Sprintf("Name: %v, State: %v, StartMode: %v, ExePath: %v, ServiceDLL: %v", tmp.Name, tmp.State, tmp.StartMode, tmp.AbsoluteExePath, tmp.ServiceDll),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 
 	}
 }

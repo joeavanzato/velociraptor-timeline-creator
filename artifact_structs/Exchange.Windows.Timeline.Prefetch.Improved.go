@@ -48,17 +48,17 @@ func Process_Exchange_Windows_Timeline_Prefetch_Improved(artifactName string, cl
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.EventTime,
+			TimestampDesc:    prefetchTimestampDesc(tmp.Message),
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Message,
 			EventDescription: "",
 			SourceUser:       "",
-			SourceHost:       tmp.Hostname,
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       tmp.FileName,
 			MetaData:         fmt.Sprintf("Prefetch Last Modified: %v, Execution Count: %v", tmp.PrefetchMtime, tmp.PrefetchCount),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

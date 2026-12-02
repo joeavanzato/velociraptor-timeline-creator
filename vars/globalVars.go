@@ -9,24 +9,58 @@ var LogFile = "velo_timeline_creator.log"
 
 type ShallowRecord struct {
 	Timestamp        time.Time
+	TimestampDesc    string // what Timestamp means: Event Logged, Created, Modified, Last Executed, First Seen...
 	Computer         string
 	Artifact         string
 	EventType        string
+	EventID          string
+	Channel          string
 	EventDescription string
 	SourceUser       string
 	SourceHost       string
+	SourceIP         string
+	SourcePort       string
 	DestinationUser  string
 	DestinationHost  string
-	SourceFile       string
+	LogonID          string
+	LogonType        string
+	ProcessPath      string
+	PID              string
+	CommandLine      string
+	Hash             string // best available: SHA256, else SHA1, else MD5
+	SourceFile       string // the file the event is about
+	EvidencePath     string // the file the record was parsed from (evtx, hive, database, prefetch...)
 	MetaData         string
 }
 
 func (sr ShallowRecord) StringArray() []string {
-	return []string{sr.Timestamp.String(), sr.Computer, sr.Artifact, sr.EventType, sr.EventDescription, sr.SourceUser, sr.SourceHost, sr.DestinationUser, sr.DestinationHost, sr.SourceFile, sr.MetaData}
+	return []string{FormatTimestamp(sr.Timestamp), sr.TimestampDesc, sr.Computer, sr.Artifact, sr.EventType, sr.EventID, sr.Channel,
+		sr.EventDescription, sr.SourceUser, sr.SourceHost, sr.SourceIP, sr.SourcePort, sr.DestinationUser, sr.DestinationHost,
+		sr.LogonID, sr.LogonType, sr.ProcessPath, sr.PID, sr.CommandLine, sr.Hash, sr.SourceFile, sr.EvidencePath, sr.MetaData}
+}
+
+// TimestampLayout is fixed-width ISO 8601 UTC with 100ns (FILETIME) precision, so timelines sort correctly even as text
+const TimestampLayout = "2006-01-02T15:04:05.0000000Z"
+
+var (
+	filetimeEpoch = time.Date(1601, 1, 1, 0, 0, 0, 0, time.UTC)
+	unixEpoch     = time.Unix(0, 0)
+)
+
+// FormatTimestamp renders t in UTC as TimestampLayout. Unset times - Go's zero value and the bare FILETIME (1601) and
+// Unix (1970) epochs that Windows artifacts use for "never" - render blank rather than as a real-looking date.
+// ponytail: an event genuinely at exactly 1970-01-01T00:00:00Z would also blank; none is plausible in DFIR data.
+func FormatTimestamp(t time.Time) string {
+	if t.IsZero() || t.Equal(filetimeEpoch) || t.Equal(unixEpoch) {
+		return ""
+	}
+	return t.UTC().Format(TimestampLayout)
 }
 
 // If we are doing a basic super timeline - these are the columns we will use (in order) for the output CSV
-var BaseHeaders = []string{"Timestamp", "Computer", "Artifact", "Event Type", "Event Description", "Source User", "Source Host", "Destination User", "Destination Host", "Source File", "Metadata"}
+var BaseHeaders = []string{"Timestamp", "Timestamp Description", "Computer", "Artifact", "Event Type", "Event ID", "Channel",
+	"Event Description", "Source User", "Source Host", "Source IP", "Source Port", "Destination User", "Destination Host",
+	"Logon ID", "Logon Type", "Process Path", "PID", "Command Line", "Hash", "Source File", "Evidence Path", "Metadata"}
 
 // If we are doing -mftlight, these are the extensions of interest we will include in the super-timeline
 var LightMFTExtensionsOfInterest = []string{".ps1", ".exe", ".dll", ".hta", ".js", ".vba", ".cpl", ".wsf", ".vbs", ".bat",

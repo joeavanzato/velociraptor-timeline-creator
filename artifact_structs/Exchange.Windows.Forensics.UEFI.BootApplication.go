@@ -41,6 +41,7 @@ func Process_Exchange_Windows_Forensics_UEFI_BootApplication(artifactName string
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Ctime,
+			TimestampDesc:    "Entry Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -52,6 +53,6 @@ func Process_Exchange_Windows_Forensics_UEFI_BootApplication(artifactName string
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("BootApplication: %v, Modified: %v", tmp.BootApplication, tmp.Mtime),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

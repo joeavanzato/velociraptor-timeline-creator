@@ -35,13 +35,18 @@ type Windows_Network_NetstatEnriched struct {
 			Catalog string `json:"Catalog"`
 		} `json:"_ExtraInfo"`
 	} `json:"Authenticode"`
-	Family    string    `json:"Family"`
-	Type      string    `json:"Type"`
-	Status    string    `json:"Status"`
-	SrcIP     string    `json:"SrcIP"`
-	SrcPort   int       `json:"SrcPort"`
-	DestIP    string    `json:"DestIP"`
-	DestPort  int       `json:"DestPort"`
+	Family   string `json:"Family"`
+	Type     string `json:"Type"`
+	Status   string `json:"Status"`
+	SrcIP    string `json:"SrcIP"`
+	SrcPort  int    `json:"SrcPort"`
+	DestIP   string `json:"DestIP"`
+	DestPort int    `json:"DestPort"`
+	// Current Velociraptor names the endpoints Laddr/Lport/Raddr/Rport - mapped onto the Src/Dest fields after decoding
+	Laddr     string    `json:"Laddr"`
+	Lport     int       `json:"Lport"`
+	Raddr     string    `json:"Raddr"`
+	Rport     int       `json:"Rport"`
 	Timestamp time.Time `json:"Timestamp"`
 }
 
@@ -69,23 +74,29 @@ func Process_Windows_Network_NetstatEnriched(artifactName string, clientIdentifi
 			logger.Error().Msg(err.Error())
 			continue
 		}
+		if tmp.SrcIP == "" && tmp.DestIP == "" {
+			tmp.SrcIP, tmp.SrcPort, tmp.DestIP, tmp.DestPort = tmp.Laddr, tmp.Lport, tmp.Raddr, tmp.Rport
+		}
 		if arguments["artifactdump"].(bool) {
 			helpers.BuildAndSendArtifactRecord(tmp.Timestamp.String(), clientIdentifier, "", tmp.StringArray(), outputChannel)
 			continue
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Timestamp,
+			TimestampDesc:    "Started",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
 			EventDescription: "",
 			SourceUser:       tmp.Username,
-			SourceHost:       fmt.Sprintf("%v:%v", tmp.SrcIP, tmp.SrcPort),
+			SourceIP:         tmp.SrcIP,
+			SourcePort:       fmt.Sprint(tmp.SrcPort),
 			DestinationUser:  "",
 			DestinationHost:  fmt.Sprintf("%v:%v", tmp.DestIP, tmp.DestPort),
 			SourceFile:       tmp.Path,
+			ProcessPath:      tmp.Path,
 			MetaData:         fmt.Sprintf("Type: %v, CommandLine: %v, MD5: %v", tmp.Type, tmp.CommandLine, tmp.Hash.MD5),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

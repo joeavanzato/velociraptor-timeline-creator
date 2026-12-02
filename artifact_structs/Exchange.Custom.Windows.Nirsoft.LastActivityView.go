@@ -37,7 +37,7 @@ func Process_Exchange_Custom_Windows_Nirsoft_LastActivityView(artifactName strin
 		}
 		parsedTime, terr := time.Parse("1/02/2006 15:04:05 PM", tmp.ActionTime)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -46,6 +46,7 @@ func Process_Exchange_Custom_Windows_Nirsoft_LastActivityView(artifactName strin
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -57,6 +58,6 @@ func Process_Exchange_Custom_Windows_Nirsoft_LastActivityView(artifactName strin
 			SourceFile:       tmp.FullPath,
 			MetaData:         fmt.Sprintf("MoreInformation: %v, DataSource: %v", tmp.MoreInformation, tmp.DataSource),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

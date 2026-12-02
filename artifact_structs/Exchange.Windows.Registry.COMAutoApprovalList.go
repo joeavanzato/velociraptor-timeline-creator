@@ -40,6 +40,7 @@ func Process_Exchange_Windows_Registry_COMAutoApprovalList(artifactName string, 
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Mtime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -51,6 +52,6 @@ func Process_Exchange_Windows_Registry_COMAutoApprovalList(artifactName string, 
 			SourceFile:       tmp.ApprovalKey,
 			MetaData:         fmt.Sprintf("Name: %v, Enabled: %v", tmp.Name, tmp.Enabled),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

@@ -42,6 +42,7 @@ func Process_Windows_Forensics_RecycleBin(artifactName string, clientIdentifier 
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.DeletedTimestamp,
+			TimestampDesc:    "Deleted",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -53,6 +54,6 @@ func Process_Windows_Forensics_RecycleBin(artifactName string, clientIdentifier 
 			SourceFile:       tmp.OriginalFilePath,
 			MetaData:         fmt.Sprintf("FileSize: %v, RecyclePath: %v", tmp.FileSize, tmp.RecyclePath),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

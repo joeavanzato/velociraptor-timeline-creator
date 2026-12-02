@@ -40,6 +40,7 @@ func Process_Windows_EventLogs_Modifications_Channels(artifactName string, clien
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Mtime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Event Log Channel Modified",
@@ -51,7 +52,7 @@ func Process_Windows_EventLogs_Modifications_Channels(artifactName string, clien
 			SourceFile:       tmp.Key,
 			MetaData:         fmt.Sprintf("Enabled: %v, Channel: %v", tmp.Enabled, tmp.ChannelName),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -96,6 +97,7 @@ func Process_Windows_EventLogs_Modifications_Providers(artifactName string, clie
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Mtime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "Event Log Provider Modified",
@@ -107,6 +109,6 @@ func Process_Windows_EventLogs_Modifications_Providers(artifactName string, clie
 			SourceFile:       tmp.ProviderName,
 			MetaData:         fmt.Sprintf("Enabled: %v", tmp.Enabled),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

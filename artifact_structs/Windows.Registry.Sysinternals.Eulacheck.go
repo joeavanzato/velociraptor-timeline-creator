@@ -39,6 +39,7 @@ func Process_Windows_Registry_Sysinternals_Eulacheck(artifactName string, client
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.TimeAccepted,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -50,6 +51,6 @@ func Process_Windows_Registry_Sysinternals_Eulacheck(artifactName string, client
 			SourceFile:       tmp.ProgramName,
 			MetaData:         "",
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

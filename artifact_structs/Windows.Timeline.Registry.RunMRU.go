@@ -47,17 +47,17 @@ func Process_Windows_Timeline_Registry_RunMRU(artifactName string, clientIdentif
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.RegMtime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
 			EventDescription: "",
 			SourceUser:       tmp.User,
-			SourceHost:       tmp.Hostname,
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       tmp.RegValue,
 			MetaData:         "",
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

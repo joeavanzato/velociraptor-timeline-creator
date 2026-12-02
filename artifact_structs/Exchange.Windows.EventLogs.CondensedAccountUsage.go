@@ -48,17 +48,19 @@ func Process_Exchange_Windows_EventLogs_CondensedAccountUsage(artifactName strin
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.EventTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        fmt.Sprintf("Logon: %v", tmp.LogonTypeDescription),
 			EventDescription: tmp.Description,
 			SourceUser:       tmp.UserName,
-			SourceHost:       fmt.Sprintf("Client: %v, IP: %v", tmp.ClientName, tmp.IPAddress),
+			SourceHost:       tmp.ClientName,
+			SourceIP:         tmp.IPAddress,
 			DestinationUser:  "",
 			DestinationHost:  tmp.Computer,
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("CredentialsUsedFor4648: %v, DomainName: %v", tmp.CredentialsUsedFor4648, tmp.DomainName),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

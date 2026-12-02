@@ -43,6 +43,7 @@ func Process_Exchange_Windows_System_Powershell_ISEAutoSave(artifactName string,
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Mtime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "ISEAutoSave Modified",
@@ -54,7 +55,7 @@ func Process_Exchange_Windows_System_Powershell_ISEAutoSave(artifactName string,
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Created: %v, Content: %v", tmp.Ctime, tmp.Content),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -126,6 +127,7 @@ func Process_Exchange_Windows_System_Powershell_ISEAutoSave_UserConfig(artifactN
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Mtime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        "ISE UserConfig Modified",
@@ -137,6 +139,6 @@ func Process_Exchange_Windows_System_Powershell_ISEAutoSave_UserConfig(artifactN
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Created: %v, Content: %v", tmp.Ctime, tmp.RawXML),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

@@ -160,6 +160,7 @@ func Process_Exchange_Windows_Registry_ScheduledTasks(artifactName string, clien
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Mtime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -171,6 +172,6 @@ func Process_Exchange_Windows_Registry_ScheduledTasks(artifactName string, clien
 			SourceFile:       tmp.Path,
 			MetaData:         fmt.Sprintf("Command: %v, Arguments: %v", tmp.XMLEntry.Command, tmp.XMLEntry.Arguments),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

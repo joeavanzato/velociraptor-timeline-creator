@@ -92,17 +92,17 @@ func Process_Windows_EventLogs_Evtx(artifactName string, clientIdentifier string
 		// TODO - Maybe pull description for the most common ones or use zimmerman maps?
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.TimeCreated,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
 			EventDescription: fmt.Sprintf("Event ID: %v", tmp.EventID),
 			SourceUser:       tmp.System.Security.UserID,
-			SourceHost:       tmp.System.Computer,
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       tmp.Channel,
 			MetaData:         fmt.Sprintf("Message: %v", tmp.Message),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

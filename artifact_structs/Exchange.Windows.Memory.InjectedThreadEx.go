@@ -40,7 +40,7 @@ type Exchange_Windows_Memory_InjectedThreadEx struct {
 func (s Exchange_Windows_Memory_InjectedThreadEx) StringArray() []string {
 	parsedTime, terr := time.Parse("1/2/2006 03:04:05 PM", s.ThreadStartTime)
 	if terr != nil {
-		parsedTime = time.Now()
+		parsedTime = time.Time{}
 	}
 
 	return []string{s.ProcessID, s.Wow64, s.PathMismatch, s.ProcessIntegrity, s.ProcessLogonID, s.ProcessSecurityIdentifier, s.ProcessUserName,
@@ -65,7 +65,7 @@ func Process_Exchange_Windows_Memory_InjectedThreadEx(artifactName string, clien
 		// time format: 5/5/2024 10:08:41 PM
 		parsedTime, terr := time.Parse("1/2/2006 03:04:05 PM", tmp.ThreadStartTime)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 		if arguments["artifactdump"].(bool) {
 			helpers.BuildAndSendArtifactRecord(parsedTime.String(), clientIdentifier, "", tmp.StringArray(), outputChannel)
@@ -74,6 +74,7 @@ func Process_Exchange_Windows_Memory_InjectedThreadEx(artifactName string, clien
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Started",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -85,7 +86,7 @@ func Process_Exchange_Windows_Memory_InjectedThreadEx(artifactName string, clien
 			SourceFile:       "",
 			MetaData:         fmt.Sprintf("ProcessID: %v, Process SID: %v, ProcessLogonType: %v, Detections: %v, Path Mismatch: %v", tmp.ProcessID, tmp.ProcessSecurityIdentifier, tmp.ProcessLogonType, tmp.Detections, tmp.PathMismatch),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 

@@ -93,17 +93,17 @@ func Process_Windows_Timeline_MFT(artifactName string, clientIdentifier string, 
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.EventTime,
+			TimestampDesc:    mftTimestampDesc(tmp.Message),
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
 			EventDescription: tmp.Message,
 			SourceUser:       "",
-			SourceHost:       tmp.Hostname,
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       tmp.Path,
 			MetaData:         fmt.Sprintf("SI_LastModified: %v, SI_LastAccess: %v, FileSize: %v", tmp.Optional3.LastModified0X10, tmp.Optional3.LastAccess0X10, tmp.Optional1.FileSize),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

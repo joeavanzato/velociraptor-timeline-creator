@@ -32,7 +32,7 @@ type Windows_Sysinternals_Autoruns struct {
 func (s Windows_Sysinternals_Autoruns) StringArray() []string {
 	parsedTime, terr := time.Parse("20060102-150405", s.Time)
 	if terr != nil {
-		parsedTime = time.Now()
+		parsedTime = time.Time{}
 	}
 	return []string{parsedTime.String(), s.EntryLocation, fmt.Sprint(s.Entry), s.Enabled, s.Category, s.Profile, s.Description, s.Signer, s.Company, s.ImagePath, s.Version, s.LaunchString, s.MD5, s.SHA1, s.PESHA1, s.PESHA256, s.SHA256, s.IMP}
 }
@@ -60,7 +60,7 @@ func Process_Windows_Sysinternals_Autoruns(artifactName string, clientIdentifier
 		}
 		parsedTime, terr := time.Parse("20060102-150405", tmp.Time)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 		if arguments["artifactdump"].(bool) {
 			helpers.BuildAndSendArtifactRecord(parsedTime.String(), clientIdentifier, "", tmp.StringArray(), outputChannel)
@@ -69,6 +69,7 @@ func Process_Windows_Sysinternals_Autoruns(artifactName string, clientIdentifier
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Modified",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -80,6 +81,6 @@ func Process_Windows_Sysinternals_Autoruns(artifactName string, clientIdentifier
 			SourceFile:       tmp.ImagePath,
 			MetaData:         fmt.Sprintf("Entry: %v, Enabled: %v, Entry Location: %v, Launch String: %v, MD5: %v", tmp.Entry, tmp.Enabled, tmp.EntryLocation, tmp.LaunchString, tmp.MD5),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

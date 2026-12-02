@@ -78,7 +78,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Accounts_UserRelatedOperation
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -87,18 +87,18 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Accounts_UserRelatedOperation
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Description,
 			EventDescription: "",
 			SourceUser:       tmp.SamAccountName,
-			SourceHost:       tmp.Computer,
 			DestinationUser:  tmp.TargetUserName,
 			DestinationHost:  "",
 			SourceFile:       fmt.Sprintf("%v/%v", tmp.Provider, tmp.Channel),
 			MetaData:         fmt.Sprintf("Keywords: %v, Status: %v, EventID: %v", tmp.Keywords, tmp.Status, tmp.EID),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -215,7 +215,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Antivirus_WindowsDefender(art
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -224,18 +224,18 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Antivirus_WindowsDefender(art
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Description,
 			EventDescription: fmt.Sprintf("Threat Name: %v, Severity: %v, Category: %v", tmp.ThreatName, tmp.SeverityName, tmp.CategoryName),
 			SourceUser:       tmp.User,
-			SourceHost:       tmp.Computer,
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       tmp.InvolvedFile,
 			MetaData:         fmt.Sprintf("Command Line: %v, Target Hash: %v, Target File Name: %v, Cleaning Action: %v", tmp.TargetCommandline, tmp.TargetFileHash, tmp.TargetFileName, tmp.CleaningAction),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -301,7 +301,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_BootupRestartShutdown(artifac
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -310,18 +310,18 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_BootupRestartShutdown(artifac
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Description,
 			EventDescription: "",
 			SourceUser:       tmp.SubjectUserName,
-			SourceHost:       tmp.Computer,
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       fmt.Sprintf("%v/%v", tmp.Provider, tmp.Channel),
 			MetaData:         fmt.Sprintf("EventID: %v, Process Name: %v, Reason: %v, Status: %v, Uptime: %v", tmp.EID, tmp.ProcessName, tmp.Reason, tmp.Status, tmp.Uptime),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -394,7 +394,7 @@ type Exchange_Windows_EventLogs_EvtxHussar_Logons struct {
 func (s Exchange_Windows_EventLogs_EvtxHussar_Logons) StringArray() []string {
 	parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", s.EventTime)
 	if terr != nil {
-		parsedTime = time.Now()
+		parsedTime = time.Time{}
 	}
 	tmp := helpers.GetStructValuesAsStringSlice(s)
 	tmp[0] = parsedTime.String()
@@ -416,7 +416,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Logons(artifactName string, c
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -425,18 +425,20 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Logons(artifactName string, c
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Description,
 			EventDescription: fmt.Sprintf("Status: %v, Reason: %v", tmp.Status, tmp.FailureReasonFailureCode),
 			SourceUser:       tmp.SubjectUserName,
-			SourceHost:       fmt.Sprintf("Workstation: %v, IP: %v", tmp.WorkstationName, tmp.IPAddress),
+			SourceHost:       tmp.WorkstationName,
+			SourceIP:         tmp.IPAddress,
 			DestinationUser:  fmt.Sprintf("TargetUser: %v, TargetOutboundUser: %v", tmp.TargetUserName, tmp.TargetOutboundUserName),
-			DestinationHost:  "",
+			DestinationHost:  tmp.Computer, // inbound: the host accessed
 			SourceFile:       fmt.Sprintf("%v/%v", tmp.Provider, tmp.Channel),
 			MetaData:         fmt.Sprintf("EventID: %v, LogonProcess: %v, LogonType: %v, Ticket Encryption: %v", tmp.EID, tmp.LogonProcessName, tmp.LogonType, tmp.TicketEncryptionType),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -499,7 +501,7 @@ type Exchange_Windows_EventLogs_EvtxHussar_PowerShell_Events struct {
 func (s Exchange_Windows_EventLogs_EvtxHussar_PowerShell_Events) StringArray() []string {
 	parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", s.EventTime)
 	if terr != nil {
-		parsedTime = time.Now()
+		parsedTime = time.Time{}
 	}
 	tmp := helpers.GetStructValuesAsStringSlice(s)
 	tmp[0] = parsedTime.String()
@@ -521,7 +523,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_PowerShell_Events(artifactNam
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -530,18 +532,18 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_PowerShell_Events(artifactNam
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Description,
 			EventDescription: "",
 			SourceUser:       tmp.User,
-			SourceHost:       tmp.Computer,
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       fmt.Sprintf("%v/%v", tmp.Provider, tmp.Channel),
 			MetaData:         fmt.Sprintf("EventID: %v, ScriptName: %v, CommandLine: %v, ScriptBlock: %v", tmp.EID, tmp.ScriptName, tmp.CommandLine, tmp.ScriptBlockText),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -622,7 +624,7 @@ type Exchange_Windows_EventLogs_EvtxHussar_RDP struct {
 func (s Exchange_Windows_EventLogs_EvtxHussar_RDP) StringArray() []string {
 	parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", s.EventTime)
 	if terr != nil {
-		parsedTime = time.Now()
+		parsedTime = time.Time{}
 	}
 	tmp := helpers.GetStructValuesAsStringSlice(s)
 	tmp[0] = parsedTime.String()
@@ -644,7 +646,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_RDP(artifactName string, clie
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -653,18 +655,20 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_RDP(artifactName string, clie
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Description,
 			EventDescription: "",
 			SourceUser:       tmp.User,
-			SourceHost:       fmt.Sprintf("Workstation: %v, IP: %v", tmp.SourceWorkstation, tmp.SourceIP),
+			SourceHost:       tmp.SourceWorkstation,
+			SourceIP:         tmp.SourceIP,
 			DestinationUser:  "",
-			DestinationHost:  fmt.Sprintf("Workstation: %v, IP: %v", tmp.Computer, tmp.TargetIP),
+			DestinationHost:  tmp.Computer,
 			SourceFile:       fmt.Sprintf("%v/%v", tmp.Provider, tmp.Channel),
-			MetaData:         fmt.Sprintf("EventID: %v, ConnType: %v, EventName: %v, Event: %v", tmp.EID, tmp.ConnType, tmp.EventName, tmp.Event),
+			MetaData:         fmt.Sprintf("EventID: %v, ConnType: %v, EventName: %v, Event: %v, TargetIP: %v", tmp.EID, tmp.ConnType, tmp.EventName, tmp.Event, tmp.TargetIP),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -707,7 +711,7 @@ type Exchange_Windows_EventLogs_EvtxHussar_Services struct {
 func (s Exchange_Windows_EventLogs_EvtxHussar_Services) StringArray() []string {
 	parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", s.EventTime)
 	if terr != nil {
-		parsedTime = time.Now()
+		parsedTime = time.Time{}
 	}
 	tmp := helpers.GetStructValuesAsStringSlice(s)
 	tmp[0] = parsedTime.String()
@@ -729,7 +733,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Services(artifactName string,
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -738,18 +742,18 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Services(artifactName string,
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Description,
 			EventDescription: "",
 			SourceUser:       tmp.SubjectUserName,
-			SourceHost:       tmp.Computer,
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       fmt.Sprintf("%v/%v", tmp.Provider, tmp.Channel),
 			MetaData:         fmt.Sprintf("EventID: %v, ImagePathServiceFileName: %v, ServiceName: %v", tmp.EID, tmp.ImagePathServiceFileName, tmp.ServiceName),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -799,7 +803,7 @@ type Exchange_Windows_EventLogs_EvtxHussar_SMB_ClientDestinations struct {
 func (s Exchange_Windows_EventLogs_EvtxHussar_SMB_ClientDestinations) StringArray() []string {
 	parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", s.EventTime)
 	if terr != nil {
-		parsedTime = time.Now()
+		parsedTime = time.Time{}
 	}
 	tmp := helpers.GetStructValuesAsStringSlice(s)
 	tmp[0] = parsedTime.String()
@@ -821,7 +825,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_SMB_ClientDestinations(artifa
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -830,6 +834,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_SMB_ClientDestinations(artifa
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Description,
@@ -841,7 +846,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_SMB_ClientDestinations(artifa
 			SourceFile:       fmt.Sprintf("%v/%v", tmp.Provider, tmp.Channel),
 			MetaData:         fmt.Sprintf("EventID: %v, ShareName: %v, ConnectionType: %v", tmp.EID, tmp.ShareName, tmp.ConnectionType),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -904,7 +909,7 @@ type Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerAccessAudit struct {
 func (s Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerAccessAudit) StringArray() []string {
 	parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", s.EventTime)
 	if terr != nil {
-		parsedTime = time.Now()
+		parsedTime = time.Time{}
 	}
 	tmp := helpers.GetStructValuesAsStringSlice(s)
 	tmp[0] = parsedTime.String()
@@ -926,7 +931,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerAccessAudit(artifac
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -935,18 +940,20 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerAccessAudit(artifac
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Description,
 			EventDescription: "",
 			SourceUser:       "",
-			SourceHost:       fmt.Sprintf("ClientAddress: %v, ClientName: %v", tmp.ClientAddress, tmp.ClientName),
+			SourceHost:       tmp.ClientName,
+			SourceIP:         tmp.ClientAddress,
 			DestinationUser:  tmp.SubjectUserName,
-			DestinationHost:  "",
+			DestinationHost:  tmp.Computer, // inbound: the host accessed
 			SourceFile:       fmt.Sprintf("%v/%v", tmp.Provider, tmp.Channel),
 			MetaData:         fmt.Sprintf("EventID: %v, FileName: %v, SPNName: %v, GrantedAccess: %v", tmp.EID, tmp.FileName, tmp.SpnName, tmp.GrantedAccess),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -983,7 +990,7 @@ type Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerModifications struct {
 func (s Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerModifications) StringArray() []string {
 	parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", s.EventTime)
 	if terr != nil {
-		parsedTime = time.Now()
+		parsedTime = time.Time{}
 	}
 	tmp := helpers.GetStructValuesAsStringSlice(s)
 	tmp[0] = parsedTime.String()
@@ -1005,7 +1012,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerModifications(artif
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -1014,18 +1021,18 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerModifications(artif
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Description,
 			EventDescription: "",
 			SourceUser:       "",
-			SourceHost:       tmp.Computer,
 			DestinationUser:  tmp.SubjectUserName,
 			DestinationHost:  "",
 			SourceFile:       fmt.Sprintf("%v/%v", tmp.Provider, tmp.Channel),
 			MetaData:         fmt.Sprintf("EventID: %v, Keywords: %v, ShareName: %v, ShareLocalPath: %v", tmp.EID, tmp.Keywords, tmp.ShareName, tmp.ShareLocalPath),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -1091,7 +1098,7 @@ type Exchange_Windows_EventLogs_EvtxHussar_WindowsFirewall struct {
 func (s Exchange_Windows_EventLogs_EvtxHussar_WindowsFirewall) StringArray() []string {
 	parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", s.EventTime)
 	if terr != nil {
-		parsedTime = time.Now()
+		parsedTime = time.Time{}
 	}
 	tmp := helpers.GetStructValuesAsStringSlice(s)
 	tmp[0] = parsedTime.String()
@@ -1113,7 +1120,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_WindowsFirewall(artifactName 
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -1122,18 +1129,18 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_WindowsFirewall(artifactName 
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Description,
 			EventDescription: "",
 			SourceUser:       "",
-			SourceHost:       fmt.Sprintf("LocalAddresses: %v, LocalPorts: %v", tmp.LocalSourceAddresses, tmp.LocalPortsSourcePort),
 			DestinationUser:  "",
-			DestinationHost:  fmt.Sprintf("RemoteAddresses: %v, RemotePorts: %v", tmp.RemoteDestAddresses, tmp.RemotePortsDestPort),
+			DestinationHost:  "",
 			SourceFile:       fmt.Sprintf("%v/%v", tmp.Provider, tmp.Channel),
-			MetaData:         fmt.Sprintf("EventID: %v, IPVersion: %v, Protocol: %v, Direction: %v", tmp.EID, tmp.IPVersion, tmp.Protocol, tmp.Direction),
+			MetaData:         fmt.Sprintf("EventID: %v, IPVersion: %v, Protocol: %v, Direction: %v, Local/SourceAddresses: %v, LocalPorts/SourcePort: %v, Remote/DestAddresses: %v, RemotePorts/DestPort: %v", tmp.EID, tmp.IPVersion, tmp.Protocol, tmp.Direction, tmp.LocalSourceAddresses, tmp.LocalPortsSourcePort, tmp.RemoteDestAddresses, tmp.RemotePortsDestPort),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
 
@@ -1184,7 +1191,7 @@ type Exchange_Windows_EventLogs_EvtxHussar_WinRM struct {
 func (s Exchange_Windows_EventLogs_EvtxHussar_WinRM) StringArray() []string {
 	parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", s.EventTime)
 	if terr != nil {
-		parsedTime = time.Now()
+		parsedTime = time.Time{}
 	}
 	tmp := helpers.GetStructValuesAsStringSlice(s)
 	tmp[0] = parsedTime.String()
@@ -1206,7 +1213,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_WinRM(artifactName string, cl
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
 		if terr != nil {
-			parsedTime = time.Now()
+			parsedTime = time.Time{}
 		}
 
 		if arguments["artifactdump"].(bool) {
@@ -1215,17 +1222,17 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_WinRM(artifactName string, cl
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        parsedTime,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        tmp.Description,
 			EventDescription: "",
 			SourceUser:       tmp.Username,
-			SourceHost:       tmp.ConnectionHostname,
 			DestinationUser:  tmp.Username,
-			DestinationHost:  tmp.Destination,
+			DestinationHost:  firstValue(tmp.ConnectionHostname, tmp.Destination), // WinRM client log: the host connected to
 			SourceFile:       fmt.Sprintf("%v/%v", tmp.Provider, tmp.Channel),
-			MetaData:         fmt.Sprintf("EventID: %v, EventPayload: %v, Keywords: %v", tmp.EID, tmp.EventPayload, tmp.Keywords),
+			MetaData:         fmt.Sprintf("EventID: %v, EventPayload: %v, Keywords: %v, Connection: %v, Destination: %v", tmp.EID, tmp.EventPayload, tmp.Keywords, tmp.Connection, tmp.Destination),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

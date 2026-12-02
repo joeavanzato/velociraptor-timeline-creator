@@ -39,6 +39,7 @@ func Process_Exchange_Windows_Registry_Domain(artifactName string, clientIdentif
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.ModTime,
+			TimestampDesc:    "Key Last Written",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -50,6 +51,6 @@ func Process_Exchange_Windows_Registry_Domain(artifactName string, clientIdentif
 			SourceFile:       tmp.RegistryKey,
 			MetaData:         fmt.Sprintf("Value: %v", tmp.RegistryValue),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

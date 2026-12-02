@@ -41,6 +41,7 @@ func Process_Windows_KapeFiles_Targets_AllFileMetadata(artifactName string, clie
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Created,
+			TimestampDesc:    "Created",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -52,6 +53,6 @@ func Process_Windows_KapeFiles_Targets_AllFileMetadata(artifactName string, clie
 			SourceFile:       tmp.SourceFile,
 			MetaData:         fmt.Sprintf("Size: %v, LastAccess: %v, LastModified: %v", tmp.Size, tmp.LastAccessed, tmp.Modified),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

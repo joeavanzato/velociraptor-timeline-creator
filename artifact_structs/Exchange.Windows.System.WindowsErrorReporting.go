@@ -298,6 +298,7 @@ func Process_Exchange_Windows_System_WindowsErrorReporting(artifactName string, 
 
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.Timestamp,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -309,6 +310,6 @@ func Process_Exchange_Windows_System_WindowsErrorReporting(artifactName string, 
 			SourceFile:       tmp.ReportAppPath,
 			MetaData:         fmt.Sprintf("Event Type: %v, SHA1: %v", tmp.ReportEventType, tmp.SHA1),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }

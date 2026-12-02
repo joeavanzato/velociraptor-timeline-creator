@@ -41,6 +41,7 @@ func Process_Windows_Carving_USN(artifactName string, clientIdentifier string, i
 		}
 		tmp2 := vars.ShallowRecord{
 			Timestamp:        tmp.TimeStamp,
+			TimestampDesc:    "Event Logged",
 			Computer:         clientIdentifier,
 			Artifact:         artifactName,
 			EventType:        vars.ImplementedArtifacts[artifactName],
@@ -52,6 +53,6 @@ func Process_Windows_Carving_USN(artifactName string, clientIdentifier string, i
 			SourceFile:       tmp.OSPath,
 			MetaData:         fmt.Sprintf("Reason: %v, MFTId: %v", tmp.Reason, tmp.MFTID),
 		}
-		outputChannel <- tmp2.StringArray()
+		outputChannel <- withCommonFields(tmp2, line).StringArray()
 	}
 }
