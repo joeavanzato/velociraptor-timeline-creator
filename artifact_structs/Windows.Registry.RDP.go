@@ -34,7 +34,7 @@ func Process_Windows_Registry_RDP_Servers(artifactName string, clientIdentifier 
 		tmp := Windows_Registry_RDP_Servers{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -81,7 +81,7 @@ func Process_Windows_Registry_RDP_Mru(artifactName string, clientIdentifier stri
 		tmp := Windows_Registry_RDP_Mru{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

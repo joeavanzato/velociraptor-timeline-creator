@@ -3,13 +3,13 @@ package helpers
 import "C"
 import (
 	"crypto/md5"
+	"encoding/binary"
 	"encoding/csv"
 	"fmt"
 	"github.com/joeavanzato/velo-timeline-creator/vars"
 	"github.com/rs/zerolog"
 	"io"
 	"os"
-	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -104,23 +104,34 @@ func ListenOnWriteChannel(c chan []string, w *csv.Writer, logger zerolog.Logger,
 	defer outputF.Close()
 	defer wait.Done()
 	hashTrack := make(map[[16]byte]struct{})
+	hasher := md5.New()
+	var lenPrefix [4]byte
+	var hash [16]byte
 
 	tempRecords := make([][]string, 0)
 	for {
 		record, ok := <-c
 		if !ok {
 			break
-		} else if len(tempRecords) <= bufferSize {
-			// Track hashes of incoming records and throw out duplicates that may come in - this is useful since we may
-			// encounter multiples of the same collectin when parsing velociraptor data store and we aren't currently pulling 'latest' versions of file
-			// TODO: When 'latest' version of same file per-client is established, we can remove this safely.
-			hash := md5.Sum([]byte(fmt.Sprint(record)))
-			_, recordAlreadyProcessed := hashTrack[hash]
-			if !recordAlreadyProcessed {
-				hashTrack[hash] = struct{}{}
-				tempRecords = append(tempRecords, record)
-			}
-		} else {
+		}
+		// Track hashes of incoming records and throw out duplicates that may come in - this is useful since we may
+		// encounter multiples of the same collectin when parsing velociraptor data store and we aren't currently pulling 'latest' versions of file
+		// TODO: When 'latest' version of same file per-client is established, we can remove this safely.
+		// Each field is length-prefixed so different rows can never hash alike (fmt.Sprint made ["a b","c"] == ["a","b c"])
+		hasher.Reset()
+		for _, field := range record {
+			binary.LittleEndian.PutUint32(lenPrefix[:], uint32(len(field)))
+			hasher.Write(lenPrefix[:])
+			io.WriteString(hasher, field)
+		}
+		hasher.Sum(hash[:0])
+		_, recordAlreadyProcessed := hashTrack[hash]
+		if !recordAlreadyProcessed {
+			hashTrack[hash] = struct{}{}
+			tempRecords = append(tempRecords, record)
+		}
+		// Flush once the buffer is full - the record that triggers the flush is already buffered so nothing is dropped
+		if len(tempRecords) > bufferSize {
 			err := w.WriteAll(tempRecords)
 			if err != nil {
 				logger.Error().Msg(err.Error())
@@ -162,23 +173,9 @@ func AddToSliceIfNotPresent(v string, i []string) []string {
 	return i
 }
 
-func GetAllJSONFromDirectory(path string) []string {
-	paths := make([]string, 0)
-	err := filepath.Walk(path,
-		func(path string, info os.FileInfo, err error) error {
-			if err != nil {
-				return err
-			}
-			if strings.HasSuffix(path, ".json") {
-				paths = append(paths, path)
-			}
-			return nil
-		})
-	if err != nil {
-		fmt.Println(err)
-	}
-	return paths
-}
+// MaxJSONLineBytes caps a single JSONL row - the scanner buffer only grows this large when a row needs it.
+// Rows beyond this are logged and the rest of that file is skipped.
+const MaxJSONLineBytes = 256 * 1024 * 1024
 
 func CreateOutput(outputFile string) (*os.File, error) {
 	outputF, err := os.Create(outputFile)

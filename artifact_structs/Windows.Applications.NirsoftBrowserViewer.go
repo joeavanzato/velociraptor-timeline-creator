@@ -42,7 +42,7 @@ func Process_Windows_Applications_NirsoftBrowserViewer(artifactName string, clie
 		tmp := Windows_Applications_NirsoftBrowserViewer{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

@@ -40,7 +40,7 @@ func Process_Exchange_Windows_Forensics_FileZilla_FileZilla(artifactName string,
 		tmp := Exchange_Windows_Forensics_FileZilla_FileZilla{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 
@@ -81,7 +81,7 @@ func Process_Exchange_Windows_Forensics_FileZilla_RecentServers(artifactName str
 		tmp := Exchange_Windows_Forensics_FileZilla_RecentServers{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 

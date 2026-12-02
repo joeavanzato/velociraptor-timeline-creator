@@ -32,7 +32,7 @@ func Process_Windows_EventLogs_Modifications_Channels(artifactName string, clien
 		tmp := Windows_EventLogs_Modifications_Channels{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -88,7 +88,7 @@ func Process_Windows_EventLogs_Modifications_Providers(artifactName string, clie
 		tmp := Windows_EventLogs_Modifications_Providers{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

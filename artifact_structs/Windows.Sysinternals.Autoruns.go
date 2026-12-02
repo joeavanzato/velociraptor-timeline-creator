@@ -56,7 +56,7 @@ func Process_Windows_Sysinternals_Autoruns(artifactName string, clientIdentifier
 		tmp := Windows_Sysinternals_Autoruns{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("20060102-150405", tmp.Time)

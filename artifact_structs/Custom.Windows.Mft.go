@@ -63,7 +63,7 @@ func Process_Custom_Windows_MFT(artifactName string, clientIdentifier string, in
 		tmp := Custom_Windows_MFT{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["mftlight"].(bool) {

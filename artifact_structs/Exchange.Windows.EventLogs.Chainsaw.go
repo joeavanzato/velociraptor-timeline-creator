@@ -43,7 +43,9 @@ func (s Exchange_Windows_EventLogs_Chainsaw) StringArray() []string {
 }
 
 func (s Exchange_Windows_EventLogs_Chainsaw) GetHeaders() []string {
-	return helpers.GetStructHeadersAsStringSlice(s)
+	return []string{"EventTime", "Detection", "Severity", "Status", "RuleGroup", "Computer", "Channel", "EventID", "User", "SystemData",
+		"EventData_Domain", "EventData_ProductName", "EventData_ProductVersion", "EventData_SID", "EventData_ScanID", "EventData_ScanParameters",
+		"EventData_ScanParametersIndex", "EventData_ScanType", "EventData_ScanTypeIndex", "EventData_User", "Authors"}
 }
 
 func Process_Exchange_Windows_EventLogs_Chainsaw(artifactName string, clientIdentifier string, inputLines []string, outputChannel chan<- []string, arguments map[string]any, logger zerolog.Logger) {
@@ -52,7 +54,7 @@ func Process_Exchange_Windows_EventLogs_Chainsaw(artifactName string, clientIden
 		tmp := Exchange_Windows_EventLogs_Chainsaw{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

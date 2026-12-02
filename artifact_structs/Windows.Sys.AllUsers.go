@@ -7,15 +7,15 @@ import (
 )
 
 type Windows_Sys_AllUsers struct {
-	UID          int    `json:"Uid"`
-	Gid          int    `json:"Gid"`
-	Name         string `json:"Name"`
-	Description  string `json:"Description"`
-	Directory    any    `json:"Directory"`
-	UUID         string `json:"UUID"`
-	Mtime        any    `json:"Mtime"`
-	HomedirMtime any    `json:"HomedirMtime"`
-	Data         any    `json:"Data"`
+	UID          FlexString `json:"Uid"` // number for most accounts, string for well-known ones (e.g. SYSTEM "18")
+	Gid          FlexString `json:"Gid"` // number, or "" for well-known accounts
+	Name         string     `json:"Name"`
+	Description  string     `json:"Description"`
+	Directory    any        `json:"Directory"`
+	UUID         string     `json:"UUID"`
+	Mtime        any        `json:"Mtime"`
+	HomedirMtime any        `json:"HomedirMtime"`
+	Data         any        `json:"Data"`
 }
 
 func (s Windows_Sys_AllUsers) StringArray() []string {
@@ -32,7 +32,7 @@ func Process_Windows_Sys_AllUsers(artifactName string, clientIdentifier string, 
 		tmp := Windows_Sys_AllUsers{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

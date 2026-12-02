@@ -38,7 +38,7 @@ func Process_Windows_Timeline_Registry_RunMRU(artifactName string, clientIdentif
 		tmp := Windows_Timeline_Registry_RunMRU{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

@@ -34,7 +34,7 @@ func Process_Exchange_Windows_System_Powershell_ISEAutoSave(artifactName string,
 		tmp := Exchange_Windows_System_Powershell_ISEAutoSave{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -117,7 +117,7 @@ func Process_Exchange_Windows_System_Powershell_ISEAutoSave_UserConfig(artifactN
 		tmp := Exchange_Windows_System_Powershell_ISEAutoSave_UserConfig{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -136,7 +136,7 @@ func Process_Exchange_Windows_System_Powershell_ISEAutoSave_UserConfig(artifactN
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       tmp.OSPath,
-			MetaData:         fmt.Sprintf("Created: %v, Content: %v", tmp.Ctime),
+			MetaData:         fmt.Sprintf("Created: %v, Content: %v", tmp.Ctime, tmp.RawXML),
 		}
 		outputChannel <- tmp2.StringArray()
 	}

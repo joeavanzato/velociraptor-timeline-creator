@@ -39,7 +39,7 @@ func Process_Windows_System_Amcache_InventoryApplicationFile(artifactName string
 		tmp := Windows_System_Amcache_InventoryApplicationFile{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -93,7 +93,7 @@ func Process_Windows_Analysis_EvidenceOfExecution_Amcache(artifactName string, c
 		tmp := Windows_Analysis_EvidenceOfExecution_Amcache{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

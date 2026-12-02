@@ -30,7 +30,7 @@ func Process_Exchange_Windows_Applications_OfficeServerCache(artifactName string
 		tmp := Exchange_Windows_Applications_OfficeServerCache{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

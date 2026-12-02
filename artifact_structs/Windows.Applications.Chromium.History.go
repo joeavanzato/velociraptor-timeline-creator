@@ -43,7 +43,7 @@ func Process_Windows_Applications_Chrome_History(artifactName string, clientIden
 		tmp := Windows_Applications_Chrome_History{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -83,12 +83,12 @@ type Windows_Applications_Edge_History struct {
 	Transition                      int         `json:"transition"`
 	SourceLastModificationTimestamp time.Time   `json:"_SourceLastModificationTimestamp"`
 	OSPath                          string      `json:"OSPath"`
-	_Source                         string      `json:"_Source"`
+	SourceRaw                       FlexString  `json:"_Source"`
 }
 
 func (s Windows_Applications_Edge_History) StringArray() []string {
 	return []string{s.User, strconv.Itoa(s.UrlId), s.VisitTime.String(), s.VisitedUrl, s.Title, strconv.Itoa(s.VisitCount), strconv.Itoa(s.TypedCount),
-		s.LastVisitTime.String(), strconv.Itoa(s.Hidden), strconv.Itoa(s.FromUrlId), fmt.Sprint(s.Source), s.VisitDuration, strconv.Itoa(s.Transition), s.SourceLastModificationTimestamp.String(), s.OSPath, s._Source}
+		s.LastVisitTime.String(), strconv.Itoa(s.Hidden), strconv.Itoa(s.FromUrlId), fmt.Sprint(s.Source), s.VisitDuration, strconv.Itoa(s.Transition), s.SourceLastModificationTimestamp.String(), s.OSPath, string(s.SourceRaw)}
 }
 
 func (s Windows_Applications_Edge_History) GetHeaders() []string {
@@ -101,7 +101,7 @@ func Process_Windows_Applications_Edge_History(artifactName string, clientIdenti
 		tmp := Windows_Applications_Edge_History{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

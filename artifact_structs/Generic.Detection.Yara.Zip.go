@@ -63,7 +63,7 @@ func Process_Generic_Detection_Yara_Zip(artifactName string, clientIdentifier st
 		tmp := Generic_Detection_Yara_Zip{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 

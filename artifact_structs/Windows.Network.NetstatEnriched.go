@@ -67,7 +67,7 @@ func Process_Windows_Network_NetstatEnriched(artifactName string, clientIdentifi
 		tmp := Windows_Network_NetstatEnriched{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

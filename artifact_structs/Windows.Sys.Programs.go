@@ -37,7 +37,7 @@ func Process_Windows_Sys_Programs(artifactName string, clientIdentifier string, 
 		tmp := Windows_Sys_Programs{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

@@ -38,7 +38,7 @@ func Process_Windows_EventLogs_PowershellModule(artifactName string, clientIdent
 		tmp := Windows_EventLogs_PowershellModule{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

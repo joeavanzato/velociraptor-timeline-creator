@@ -81,7 +81,7 @@ func Process_Windows_Memory_ProcessInfo(artifactName string, clientIdentifier st
 		tmp := Windows_Memory_ProcessInfo{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

@@ -29,7 +29,7 @@ func Process_Windows_Applications_ChocolateyPackages(artifactName string, client
 		tmp := Windows_Applications_ChocolateyPackages{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

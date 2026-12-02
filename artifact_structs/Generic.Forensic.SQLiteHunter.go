@@ -33,7 +33,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_Bookmarks(artifactNa
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_Bookmarks{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -90,7 +90,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_Favicons(artifactNam
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_Favicons{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -155,7 +155,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Downloads(ar
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Downloads{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -203,7 +203,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Keywords(art
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Keywords{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -256,7 +256,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Visits(artif
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_History_Visits{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -308,7 +308,7 @@ func Process_Generic_Forensic_SQLiteHunter_Chromium_Browser_Shortcuts(artifactNa
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_Shortcuts{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -359,7 +359,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Cookies(artifactName string, 
 		tmp := Generic_Forensic_SQLiteHunter_Firefox_Cookies{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -408,7 +408,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Form_History(artifactName str
 		tmp := Generic_Forensic_SQLiteHunter_Firefox_Form_History{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -473,7 +473,7 @@ func Process_Generic_Forensic_SQLiteHunter_IE_Edge_WebCache_All_Data(artifactNam
 		tmp := Generic_Forensic_SQLiteHunter_IE_Edge_WebCache_All_Data{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -519,7 +519,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_Gt
 		tmp := Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_Gthr{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -614,7 +614,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_Pr
 		tmp := Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_PropertyStore{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -658,7 +658,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_Gt
 		tmp := Generic_Forensic_SQLiteHunter_Windows_Search_Service_SystemIndex_GthrPth{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -756,7 +756,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Chromium_Browser_Extensions(a
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_Extensions{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -791,7 +791,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Chromium_Browser_Network_Pred
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_Network_Predictor{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -823,7 +823,7 @@ func Process_Generic_Forensic_SQLiteHunter_Windows_Chromium_Browser_Top_Sites(ar
 		tmp := Generic_Forensic_SQLiteHunter_Chromium_Browser_Top_Sites{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -856,7 +856,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Favicons(artifactName string,
 		tmp := Generic_Forensic_SQLiteHunter_Firefox_Favicons{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -907,7 +907,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Places(artifactName string, c
 		tmp := Generic_Forensic_SQLiteHunter_Firefox_Places{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -953,7 +953,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Places_Downloads(artifactName
 		tmp := Generic_Forensic_SQLiteHunter_Firefox_Places_Downloads{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -1009,7 +1009,7 @@ func Process_Generic_Forensic_SQLiteHunter_Firefox_Places_History(artifactName s
 		tmp := Generic_Forensic_SQLiteHunter_Firefox_Places_History{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -1054,7 +1054,7 @@ func Process_Generic_Forensic_SQLiteHunter_IE_Edge_WebCache_Highlights(artifactN
 		tmp := Generic_Forensic_SQLiteHunter_IE_Edge_WebCache_Highlights{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

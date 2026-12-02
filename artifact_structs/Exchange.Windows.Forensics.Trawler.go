@@ -25,11 +25,11 @@ type Exchange_Windows_Forensics_Trawler struct {
 }
 
 func (s Exchange_Windows_Forensics_Trawler) StringArray() []string {
-	return []string{s.Name, s.Risk, s.Source, s.Technique, s.Meta}
+	return []string{s.Name, s.Risk, s.Source, s.Technique, s.Meta, s.Upload.Path}
 }
 
 func (s Exchange_Windows_Forensics_Trawler) GetHeaders() []string {
-	return helpers.GetStructHeadersAsStringSlice(s)
+	return []string{"Name", "Risk", "Source", "Technique", "Meta", "Upload_Path"}
 }
 
 func Process_Exchange_Windows_Forensics_Trawler(artifactName string, clientIdentifier string, inputLines []string, outputChannel chan<- []string, arguments map[string]any, logger zerolog.Logger) {
@@ -38,7 +38,7 @@ func Process_Exchange_Windows_Forensics_Trawler(artifactName string, clientIdent
 		tmp := Exchange_Windows_Forensics_Trawler{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

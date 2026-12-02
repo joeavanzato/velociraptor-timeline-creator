@@ -34,7 +34,7 @@ func Process_Windows_Sys_DiskInfo(artifactName string, clientIdentifier string, 
 		tmp := Windows_Sys_DiskInfo{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

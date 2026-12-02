@@ -74,7 +74,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Accounts_UserRelatedOperation
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_Accounts_UserRelatedOperations{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
@@ -211,7 +211,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Antivirus_WindowsDefender(art
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_Antivirus_WindowsDefender{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
@@ -297,7 +297,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_BootupRestartShutdown(artifac
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_BootupRestartShutdown{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
@@ -412,7 +412,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Logons(artifactName string, c
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_Logons{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
@@ -517,7 +517,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_PowerShell_Events(artifactNam
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_PowerShell_Events{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
@@ -569,7 +569,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Powershell_ScriptblocksSummar
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_Powershell_ScriptblocksSummary{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -640,7 +640,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_RDP(artifactName string, clie
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_RDP{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
@@ -663,7 +663,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_RDP(artifactName string, clie
 			DestinationUser:  "",
 			DestinationHost:  fmt.Sprintf("Workstation: %v, IP: %v", tmp.Computer, tmp.TargetIP),
 			SourceFile:       fmt.Sprintf("%v/%v", tmp.Provider, tmp.Channel),
-			MetaData:         fmt.Sprintf("EventID: %v, ConnType: %v, EventName: %v, Event: %v", tmp.EID, tmp.EID, tmp.ConnType, tmp.EventName, tmp.Event),
+			MetaData:         fmt.Sprintf("EventID: %v, ConnType: %v, EventName: %v, Event: %v", tmp.EID, tmp.ConnType, tmp.EventName, tmp.Event),
 		}
 		outputChannel <- tmp2.StringArray()
 	}
@@ -725,7 +725,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_Services(artifactName string,
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_Services{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
@@ -817,7 +817,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_SMB_ClientDestinations(artifa
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_SMB_ClientDestinations{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
@@ -922,7 +922,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerAccessAudit(artifac
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerAccessAudit{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
@@ -1001,7 +1001,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerModifications(artif
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_SMB_ServerModifications{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
@@ -1109,7 +1109,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_WindowsFirewall(artifactName 
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_WindowsFirewall{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)
@@ -1202,7 +1202,7 @@ func Process_Exchange_Windows_EventLogs_EvtxHussar_WinRM(artifactName string, cl
 		tmp := Exchange_Windows_EventLogs_EvtxHussar_WinRM{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		parsedTime, terr := time.Parse("2006.1.2 03:04:05.999", tmp.EventTime)

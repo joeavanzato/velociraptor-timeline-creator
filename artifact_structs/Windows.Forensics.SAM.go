@@ -29,7 +29,7 @@ func Process_Windows_Forensics_SAM_CreateTimes(artifactName string, clientIdenti
 		tmp := Windows_Forensics_SAM_CreateTimes{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
@@ -100,7 +100,7 @@ func Process_Windows_Forensics_SAM_Parsed(artifactName string, clientIdentifier 
 		tmp := Windows_Forensics_SAM_Parsed{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

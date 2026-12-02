@@ -26,7 +26,7 @@ func Process_Generic_Client_DiskUsage(artifactName string, clientIdentifier stri
 		tmp := Generic_Client_DiskUsage{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

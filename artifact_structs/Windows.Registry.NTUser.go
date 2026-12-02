@@ -34,7 +34,7 @@ func Process_Windows_Registry_NTUser(artifactName string, clientIdentifier strin
 		tmp := Windows_Registry_NTUser{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

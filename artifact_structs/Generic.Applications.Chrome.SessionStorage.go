@@ -27,7 +27,7 @@ func Process_Generic_Applications_Chrome_SessionStorage(artifactName string, cli
 		tmp := Generic_Applications_Chrome_SessionStorage{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

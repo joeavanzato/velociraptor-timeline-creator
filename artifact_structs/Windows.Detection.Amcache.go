@@ -36,7 +36,7 @@ func Process_Windows_Detection_Amcache(artifactName string, clientIdentifier str
 		tmp := Windows_Detection_Amcache{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 

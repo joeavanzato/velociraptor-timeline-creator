@@ -35,7 +35,7 @@ func Process_Windows_Applications_Chrome_Extensions(artifactName string, clientI
 		tmp := Windows_Applications_Chrome_Extensions{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

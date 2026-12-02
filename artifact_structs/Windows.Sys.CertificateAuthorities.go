@@ -80,7 +80,7 @@ func Process_Windows_Sys_CertificateAuthorities(artifactName string, clientIdent
 		tmp := Windows_Sys_CertificateAuthorities{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

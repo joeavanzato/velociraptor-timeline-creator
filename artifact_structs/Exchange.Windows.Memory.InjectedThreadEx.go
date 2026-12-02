@@ -59,7 +59,7 @@ func Process_Exchange_Windows_Memory_InjectedThreadEx(artifactName string, clien
 		tmp := Exchange_Windows_Memory_InjectedThreadEx{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		// TODO - Maybe pull description for the most common ones or use zimmerman maps?
@@ -116,7 +116,7 @@ func Process_Exchange_Windows_Memory_InjectedThreadEx_RawResults(artifactName st
 		tmp := Exchange_Windows_Memory_InjectedThreadEx_RawResults{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

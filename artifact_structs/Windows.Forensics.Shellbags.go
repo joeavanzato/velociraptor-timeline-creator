@@ -96,7 +96,7 @@ func Process_Windows_Forensics_Shellbags(artifactName string, clientIdentifier s
 		tmp := Windows_Forensics_Shellbags{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

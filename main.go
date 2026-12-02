@@ -12,6 +12,7 @@ import (
 	"github.com/rs/zerolog"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 )
@@ -20,7 +21,8 @@ import (
 // This means we can have a single waiter for general writing and only close that once we have finished reading all possible artifacts
 
 func parseArgs(logger zerolog.Logger) (map[string]any, error) {
-	velodir := flag.String("velodir", "", "Provide the base path to your Velociraptor Datastore Directory")
+	velodir := flag.String("velodir", "", "Path to a Velociraptor Datastore Directory, an Offline Collection zip, an extracted Offline Collection directory or a directory containing multiple Offline Collections")
+	password := flag.String("password", "", "Password for encrypted Offline Collection zips (decrypted in-line, nothing is extracted to disk)")
 	fullparse := flag.Bool("fullparse", false, "NOT IMPLEMENTED YET")
 	maxgoperfile := flag.Int("maxgoperfile", 20, "Maximum number of goroutines to spawn on a per-file basis for concurrent processing of data.")
 	batchsize := flag.Int("batchsize", 500, "Maximum number of lines to read at a time for processing within each spawned goroutine per file.")
@@ -34,6 +36,7 @@ func parseArgs(logger zerolog.Logger) (map[string]any, error) {
 
 	arguments := map[string]any{
 		"velodir":      *velodir,
+		"password":     *password,
 		"fullparse":    *fullparse,
 		"maxgoperfile": *maxgoperfile,
 		"batchsize":    *batchsize,
@@ -55,7 +58,7 @@ func parseArgs(logger zerolog.Logger) (map[string]any, error) {
 	}
 
 	if arguments["velodir"].(string) == "" {
-		return arguments, fmt.Errorf("No Data Directory Specified - please provide the full path to the Velociraptor Data Storage Directory using -velodir")
+		return arguments, fmt.Errorf("No Input Specified - please provide a Velociraptor Datastore Directory or Offline Collection(s) using -velodir")
 	}
 
 	if arguments["mftlight"].(bool) && arguments["mftfull"].(bool) {
@@ -65,64 +68,10 @@ func parseArgs(logger zerolog.Logger) (map[string]any, error) {
 	return arguments, nil
 }
 
-func ValidateVelociraptorDirectory(path string) error {
-
-	doesVeloDirExist := helpers.DoesFileOrDirExist(path)
-	if !doesVeloDirExist {
-		return fmt.Errorf("Velociraptor Directory Missing: %v ", path)
-	}
-
-	clientsPath := path + "\\clients"
-	doesVeloDirExist = helpers.DoesFileOrDirExist(clientsPath)
-	if !doesVeloDirExist {
-		return fmt.Errorf("Velociraptor Clients Directory Missing: %v ", clientsPath)
-	}
-
-	return nil
-}
-
-func ProcessAllClients(arguments map[string]any) ([]string, error) {
-
-	clientsPath := arguments["velodir"].(string) + "\\clients"
-	items, _ := os.ReadDir(clientsPath)
-	artifactPaths := make([]string, 0)
-	for _, item := range items {
-		if !item.IsDir() {
-			continue
-		}
-		if item.Name() == "server" {
-			continue
-		}
-		artifactPaths = append(artifactPaths, clientsPath+"\\"+item.Name()+"\\artifacts")
-	}
-	return artifactPaths, nil
-}
-
-func GetAllArtifactsInPath(path string) ([]string, error) {
-	artifactPaths := make([]string, 0)
-	items, _ := os.ReadDir(path)
-	for _, item := range items {
-		if !item.IsDir() {
-			continue
-		}
-		artifactPaths = append(artifactPaths, path+"\\"+item.Name())
-	}
-	return artifactPaths, nil
-}
-
-func ProcessClientArtifactPath(path string, arguments map[string]any, clientWaiter *sync.WaitGroup, logger zerolog.Logger) error {
+func ProcessClientArtifactPath(clientIdentifier string, sources []ArtifactSource, arguments map[string]any, clientWaiter *sync.WaitGroup, logger zerolog.Logger) error {
 	defer clientWaiter.Done()
 	artifactWaiter := sync.WaitGroup{}
-	baseClientPath, _ := filepath.Split(path)
-	clientIdentifier := filepath.Base(baseClientPath)
-	outputFile := arguments["outputdir"].(string) + "\\" + clientIdentifier + ".csv"
-
-	//fmt.Println(outputFile)
-
-	artifactPaths, err := GetAllArtifactsInPath(path)
-	if err != nil {
-		return err
-	}
+	outputFile := filepath.Join(arguments["outputdir"].(string), clientIdentifier+".csv")
 
 	outputF, err := helpers.CreateOutput(outputFile)
 	if err != nil {
@@ -138,122 +87,73 @@ func ProcessClientArtifactPath(path string, arguments map[string]any, clientWait
 	writeWG.Add(1)
 	emptyHeaders := make([]string, 0)
 	go helpers.ListenOnWriteChannel(recordChannel, writer, logger, outputF, arguments["writebuffer"].(int), &writeWG)
-	for _, artifactDir := range artifactPaths {
-		//go ProcessArtifact(artifactDir, arguments, &artifactWaiter, recordChannel, logger, clientIdentifier)
-		paths := helpers.GetAllJSONFromDirectory(artifactDir)
-		for _, artifactJSON := range paths {
-			artifactWaiter.Add(1)
-			go ProcessArtifactFile(artifactDir, arguments, &artifactWaiter, recordChannel, logger, clientIdentifier, artifactJSON, emptyHeaders)
-		}
+	for _, src := range sources {
+		artifactWaiter.Add(1)
+		go ProcessArtifactFile(src, arguments, &artifactWaiter, recordChannel, logger, emptyHeaders)
 	}
 	helpers.CloseChannelWhenDone(recordChannel, &artifactWaiter)
 	writeWG.Wait()
 	return nil
 }
 
-func ProcessArtifact(artifactDir string, arguments map[string]any, artifactWaiter *sync.WaitGroup, recordChannel chan []string, logger zerolog.Logger, clientIdentifier string) {
-
-	// Here we will actually read the relevant artifact file (if it exists) and process records through the appropriate artifact helper func
-	/*	paths := helpers.GetAllJSONFromDirectory(artifactDir)
-		defer artifactWaiter.Done()
-		for _, artifactJSON := range paths {
-			artifactWaiter.Add(1)
-			go ProcessArtifactFile(artifactDir, arguments, artifactWaiter, recordChannel, logger, clientIdentifier, artifactJSON)
-		}*/
-
-	/*	items, _ := os.ReadDir(artifactDir)
-		artifactJSON := ""
-		for _, item := range items {
-			if strings.HasSuffix(item.Name(), ".json") {
-				artifactJSON = artifactDir + "\\" + item.Name()
-			}
-		}
-		if artifactJSON == "" {
-			return
-		}*/
-	// Checking if this artifact is implemented
-
-}
-
-func ProcessArtifactFile(artifactDir string, arguments map[string]any, artifactWaiter *sync.WaitGroup, recordOutputChannel chan []string, logger zerolog.Logger, clientIdentifier string, artifactJSON string, genericHeaders []string) {
+func ProcessArtifactFile(src ArtifactSource, arguments map[string]any, artifactWaiter *sync.WaitGroup, recordOutputChannel chan []string, logger zerolog.Logger, genericHeaders []string) {
 	defer artifactWaiter.Done()
 
-	_, implemented := vars.ImplementedArtifacts[filepath.Base(artifactDir)]
+	_, implemented := vars.ImplementedArtifacts[src.Artifact]
 	if !implemented && !arguments["artifactdump"].(bool) {
-		logger.Info().Msgf("Skipping (not implemented): %v", artifactJSON)
+		logger.Info().Msgf("Skipping (not implemented): %v", src)
 		return
 	} else if !implemented && arguments["artifactdump"].(bool) {
-		logger.Info().Msgf("Processing (Generic): %v", artifactJSON)
+		logger.Info().Msgf("Processing (Generic): %v", src)
 	} else {
-		logger.Info().Msgf("Processing: %v", artifactJSON)
+		logger.Info().Msgf("Processing: %v", src)
 	}
 
-	maxRoutinesPerFile := arguments["maxgoperfile"].(int)
 	lineBatchSize := arguments["batchsize"].(int)
-	//idx := 0
-	jobTracker := vars.RunningJobs{
-		//	JobCount: 0,
-		//	Mw:       sync.RWMutex{},
-	}
+	// At most maxgoperfile batches of this file are processed at once - sending to the full channel blocks the reader
+	// without spinning until a batch finishes and frees its slot
+	slots := make(chan struct{}, arguments["maxgoperfile"].(int))
 	records := make([]string, 0)
 
 	// Open the Relevant File - error otherwise
-	inputFile, readErr := os.Open(artifactJSON)
+	inputFile, readErr := src.FS.Open(src.Path)
 	if readErr != nil {
-		logger.Error().Err(readErr)
+		logger.Error().Err(readErr).Msgf("Failed to open: %v", src)
+		return
 	}
+	defer inputFile.Close()
 	scanner := bufio.NewScanner(inputFile)
 	buf := make([]byte, 0, 64*1024)
-	scanner.Buffer(buf, 1024*1024)
-	// TODO - instead of just maxing buffer, let's just wait until we find a long-line error then expand accordingly or read-as-slices and combine for that specific line
+	scanner.Buffer(buf, helpers.MaxJSONLineBytes)
 
 	var readerWaitGroup sync.WaitGroup
 
 	for scanner.Scan() {
 		// We have each line of a file - we read them into a buffer of fixed size then send this buffer to the appropriate service func to handle unmarshalling/processing
-		// We wait until that is finished to continue to the next buffered set to avoid over-reading into memory
-		//fmt.Printf(scanner.Text() + "\n")
-
 		records = append(records, scanner.Text())
 		if len(records) <= lineBatchSize {
 			continue
-		} else {
-			if jobTracker.GetJobs() >= maxRoutinesPerFile {
-			waitForOthers:
-				for {
-					if jobTracker.GetJobs() >= maxRoutinesPerFile {
-						continue
-					} else {
-						readerWaitGroup.Add(1)
-						jobTracker.AddJob()
-						go SendRecordsToAppropriateBus(logger, records, recordOutputChannel, arguments, &readerWaitGroup, &jobTracker, filepath.Base(artifactDir), clientIdentifier, artifactJSON, genericHeaders)
-						//go artifact_structs.Process_Windows_System_Service(records, recordOutputChannel, arguments, &readerWaitGroup, &jobTracker)
-						//go helpers.ProcessRecords(logger, records, asnDB, cityDB, countryDB, domainDB, ipAddressColumn, jsonColumn, arguments["regex"].(bool), arguments["dns"].(bool), recordChannel, &fileWG, &jobTracker, tempArgs, dateindex)
-						break waitForOthers
-					}
-				}
-			} else {
-				readerWaitGroup.Add(1)
-				jobTracker.AddJob()
-				go SendRecordsToAppropriateBus(logger, records, recordOutputChannel, arguments, &readerWaitGroup, &jobTracker, filepath.Base(artifactDir), clientIdentifier, artifactJSON, genericHeaders)
-				//go helpers.ProcessRecords(logger, records, asnDB, cityDB, countryDB, domainDB, ipAddressColumn, jsonColumn, arguments["regex"].(bool), arguments["dns"].(bool), recordChannel, &fileWG, &jobTracker, tempArgs, dateindex)
-			}
-			records = nil
 		}
+		slots <- struct{}{}
+		readerWaitGroup.Add(1)
+		go SendRecordsToAppropriateBus(logger, records, recordOutputChannel, arguments, &readerWaitGroup, slots, src.Artifact, src.Client, src.Source, genericHeaders)
+		records = nil
 	}
 	if err := scanner.Err(); err != nil {
-		logger.Error().Err(err)
+		logger.Error().Err(err).Msgf("Error reading (remaining lines skipped): %v", src)
 	}
 
+	slots <- struct{}{}
 	readerWaitGroup.Add(1)
-	go SendRecordsToAppropriateBus(logger, records, recordOutputChannel, arguments, &readerWaitGroup, &jobTracker, filepath.Base(artifactDir), clientIdentifier, artifactJSON, genericHeaders)
+	go SendRecordsToAppropriateBus(logger, records, recordOutputChannel, arguments, &readerWaitGroup, slots, src.Artifact, src.Client, src.Source, genericHeaders)
 	readerWaitGroup.Wait()
 }
 
-func SendRecordsToAppropriateBus(logger zerolog.Logger, records []string, recordOutputChannel chan<- []string, arguments map[string]any, wg *sync.WaitGroup, jobs *vars.RunningJobs, artifactName string, clientIdentifier string, artifactFile string, genericHeaders []string) {
+// source is the artifact source name ("" for artifacts without named sources)
+func SendRecordsToAppropriateBus(logger zerolog.Logger, records []string, recordOutputChannel chan<- []string, arguments map[string]any, wg *sync.WaitGroup, slots <-chan struct{}, artifactName string, clientIdentifier string, source string, genericHeaders []string) {
 	defer wg.Done()
-	defer jobs.SubJob()
-	JSONFileName := filepath.Base(artifactFile)
+	defer func() { <-slots }()
+	JSONFileName := source + ".json"
 	if artifactName == "Windows.System.Services" {
 		artifact_structs.Process_Windows_System_Service(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
 	} else if artifactName == "Windows.Timeline.Prefetch" {
@@ -512,7 +412,7 @@ func SendRecordsToAppropriateBus(logger zerolog.Logger, records []string, record
 		artifact_structs.Process_Windows_Registry_WDigest(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
 	} else if artifactName == "Exchange.Windows.System.PrinterDriver" && JSONFileName == "BinaryCheck.json" {
 		artifact_structs.Process_Exchange_Windows_System_PrinterDriver_BinaryCheck(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
-	} else if artifactName == "Exchange.Windows.System.PrinterDriver" && strings.HasPrefix(JSONFileName, "F.") {
+	} else if artifactName == "Exchange.Windows.System.PrinterDriver" && source == "" {
 		artifact_structs.Process_Exchange_Windows_System_PrinterDriver(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
 	} else if artifactName == "Exchange.Windows.Detection.Malfind" {
 		artifact_structs.Process_Exchange_Windows_Detection_Malfind(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
@@ -598,7 +498,7 @@ func SendRecordsToAppropriateBus(logger zerolog.Logger, records []string, record
 		artifact_structs.Process_Generic_Client_DiskSpace(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
 	} else if artifactName == "Exchange.Windows.Registry.CapabilityAccessManager" {
 		artifact_structs.Process_Exchange_Windows_Registry_CapabilityAccessManager(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
-	} else if artifactName == "Exchange.Windows.System.Powershell.ISEAutoSave" && strings.HasPrefix(JSONFileName, "F.") {
+	} else if artifactName == "Exchange.Windows.System.Powershell.ISEAutoSave" && source == "" {
 		artifact_structs.Process_Exchange_Windows_System_Powershell_ISEAutoSave(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
 	} else if artifactName == "Exchange.Windows.System.Powershell.ISEAutoSave" && JSONFileName == "UserConfig.json" {
 		artifact_structs.Process_Exchange_Windows_System_Powershell_ISEAutoSave_UserConfig(artifactName, clientIdentifier, records, recordOutputChannel, arguments, logger)
@@ -674,93 +574,121 @@ func SendRecordsToAppropriateBus(logger zerolog.Logger, records []string, record
 	}
 }
 
-func SetupArtifactListenChannels(clientArtifactPaths []string, logger zerolog.Logger, arguments map[string]any) {
-	// Receives slice containing paths to each detected artifact directory - builds out the maps required to orchestrate feeding artifacts to the appropriate channels
-	// Also starts a listener for each channel
+func SetupArtifactListenChannels(sources []ArtifactSource, logger zerolog.Logger, arguments map[string]any) {
+	// Receives every discovered artifact result file, groups them by destination CSV and starts one writer per CSV
 
-	var writeWG sync.WaitGroup
-	artifactWaiter := sync.WaitGroup{}
-	for _, path := range clientArtifactPaths {
-		baseClientPath, _ := filepath.Split(path)
-		clientIdentifier := filepath.Base(baseClientPath)
-		artifactPaths, err := GetAllArtifactsInPath(path)
-		if err != nil {
+	// Pass 1: group files by output CSV and merge their headers. Every file feeding a CSV must build its rows against
+	// the same header slice, otherwise files whose keys differ (other clients, collector versions, etc) land in the wrong columns
+	type artifactOutput struct {
+		headers []string
+		seen    map[string]struct{} // headers after the 3 base columns, for fast merging
+		sources []ArtifactSource
+	}
+	type headerJob struct {
+		src        ArtifactSource
+		outputFile string
+		headers    []string
+		err        error
+	}
+	jobs := make([]headerJob, 0, len(sources))
+	for _, src := range sources {
+		artifactName := src.Artifact
+
+		_, implemented := vars.ImplementedArtifacts[artifactName]
+		if !implemented {
+			logger.Info().Msgf("No Parsing Implementation, Trying Generic Dump: %v", src)
+		}
+		if (artifactName == "Windows.Timeline.MFT" || artifactName == "Windows.NTFS.MFT" || strings.HasPrefix(artifactName, "Custom.Windows.MFT")) && !arguments["mftlight"].(bool) && !arguments["mftfull"].(bool) {
+			logger.Info().Msgf("No MFT Flag Enabled, Skipped: %v", src)
 			continue
 		}
-		for _, artifactPath := range artifactPaths {
-			artifactName := filepath.Base(artifactPath)
 
-			/*			if artifactName != "Test.Generic.Parser" {
-						continue
-					}*/
+		outputFile := fmt.Sprintf("%v.csv", artifactName)
+		if src.Source != "" {
+			outputFile = fmt.Sprintf("%v.%v.csv", artifactName, src.Source)
+		}
+		outputFile = strings.Replace(outputFile, " ", "_", -1)
+		jobs = append(jobs, headerJob{src: src, outputFile: outputFile})
+	}
 
-			_, implemented := vars.ImplementedArtifacts[artifactName]
-			if !implemented {
-				logger.Info().Msgf("No Parsing Implementation, Trying Generic Dump: %v", artifactName)
+	// Generic headers need a full read of each file, so read them concurrently (one worker per CPU). Each job writes
+	// only its own slot, and the merge below runs in discovery order so column order stays deterministic.
+	var headerWG sync.WaitGroup
+	workers := make(chan struct{}, runtime.NumCPU())
+	for i := range jobs {
+		headerWG.Add(1)
+		workers <- struct{}{}
+		go func(job *headerJob) {
+			defer headerWG.Done()
+			defer func() { <-workers }()
+			job.headers, job.err = GetAppropriateHeaders(job.outputFile, job.src)
+		}(&jobs[i])
+	}
+	headerWG.Wait()
+
+	outputs := make(map[string]*artifactOutput)
+	outputOrder := make([]string, 0)
+	for _, job := range jobs {
+		if job.err != nil {
+			logger.Error().Msgf("%v: %v", job.err.Error(), job.src)
+			continue
+		}
+		artifactHeaders, outputFile, src := job.headers, job.outputFile, job.src
+
+		output, exists := outputs[outputFile]
+		if !exists {
+			// The first file's headers are kept verbatim - static parser headers can legitimately repeat a name
+			output = &artifactOutput{headers: artifactHeaders, seen: make(map[string]struct{})}
+			for _, header := range artifactHeaders[3:] {
+				output.seen[header] = struct{}{}
 			}
-			if (artifactName == "Windows.Timeline.MFT" || artifactName == "Windows.NTFS.MFT" || strings.HasPrefix(artifactName, "Custom.Windows.MFT")) && !arguments["mftlight"].(bool) && !arguments["mftfull"].(bool) {
-				logger.Info().Msgf("No MFT Flag Enabled, Skipped: %v", artifactName)
-				continue
-			}
-
-			JSONFilePaths := helpers.GetAllJSONFromDirectory(artifactPath)
-			for _, JsonFile := range JSONFilePaths {
-				os.Mkdir("artifact_output", 0777)
-				outputDir := "artifact_output\\"
-
-				outputFile := ""
-				if strings.HasPrefix(filepath.Base(JsonFile), "F.") {
-					// We are using base output artifact name for this since there are no 'special' files in this artifact
-					outputFile += fmt.Sprintf("%v.csv", artifactName)
-				} else {
-					outputFile += fmt.Sprintf("%v.%v.csv", artifactName, strings.TrimSuffix(filepath.Base(JsonFile), filepath.Ext(filepath.Base(JsonFile))))
+			outputs[outputFile] = output
+			outputOrder = append(outputOrder, outputFile)
+		} else {
+			// Later files only append keys not already present after the 3 base columns (Time, ClientID, Hostname)
+			for _, header := range artifactHeaders[3:] {
+				if _, exists := output.seen[header]; !exists {
+					output.seen[header] = struct{}{}
+					output.headers = append(output.headers, header)
 				}
-				outputFile = strings.Replace(outputFile, " ", "_", -1)
-
-				// Get CSV headers for current artifact
-
-				// Setup CSV - now this is hard because each CSV will have separate headers - so realistically what we want to do is allow the artifact to handle the headers on this or have some helper function that perform this
-				// Probably easiest way is to have a map of outputFile to column headers and just write this here then start handing off to the appropriate handler using artifactdump, easy
-				// Base CSV Headers - later on if we want more details/full parse need to adjust this
-				// Create handler to the destination output file
-				outputF, Outputerr := helpers.CreateOutput(outputDir + outputFile)
-				if Outputerr != nil {
-					logger.Error().Msg(Outputerr.Error())
-					continue
-				}
-				artifactHeaders, headerError := GetAppropriateHeaders(filepath.Base(outputFile), JsonFile)
-				if headerError != nil {
-					logger.Error().Msg(headerError.Error())
-					continue
-				}
-
-				// Check if we have encountered this artifact output file name before
-				// If not, initialize new channel specific to this file
-				// TODO - I think this will be a race condition if the first client artifact finishes before the rest are queued up
-				// Could be solved by queuing up and Done() a WG for this for loop to ensure it gets through everything before closing - or moving the go helper.closechannell... to iterate all channels and start up threads after for loop
-				artifactWaiter.Add(1)
-				artifactRecordChannel, exists := vars.ArtifactToChannelMap[filepath.Base(outputFile)]
-				if !exists {
-					vars.ArtifactToChannelMap[filepath.Base(outputFile)] = make(chan []string)
-					artifactRecordChannel, _ = vars.ArtifactToChannelMap[filepath.Base(outputFile)]
-					writer := csv.NewWriter(outputF)
-					writer.Write(artifactHeaders)
-
-					writeWG.Add(1)
-					//logger.Info().Msgf("Setting Up Channel: %v", outputDir+outputFile)
-					go helpers.ListenOnWriteChannel(artifactRecordChannel, writer, logger, outputF, arguments["writebuffer"].(int), &writeWG)
-					// We only want to close a channel once we are done processing all files in their entirety
-					go helpers.CloseChannelWhenDone(artifactRecordChannel, &artifactWaiter)
-				}
-				go ProcessArtifactFile(artifactName, arguments, &artifactWaiter, artifactRecordChannel, logger, clientIdentifier, JsonFile, artifactHeaders)
 			}
 		}
+		output.sources = append(output.sources, src)
+	}
+
+	// Pass 2: one channel/writer per CSV, fed by every file mapped to it
+	var writeWG sync.WaitGroup
+	artifactWaiter := sync.WaitGroup{}
+	channels := make([]chan []string, 0, len(outputs))
+	os.Mkdir("artifact_output", 0777)
+	for _, outputFile := range outputOrder {
+		output := outputs[outputFile]
+		outputF, Outputerr := helpers.CreateOutput(filepath.Join("artifact_output", outputFile))
+		if Outputerr != nil {
+			logger.Error().Msg(Outputerr.Error())
+			continue
+		}
+		artifactRecordChannel := make(chan []string)
+		channels = append(channels, artifactRecordChannel)
+		writer := csv.NewWriter(outputF)
+		writer.Write(output.headers)
+
+		writeWG.Add(1)
+		go helpers.ListenOnWriteChannel(artifactRecordChannel, writer, logger, outputF, arguments["writebuffer"].(int), &writeWG)
+		for _, src := range output.sources {
+			artifactWaiter.Add(1)
+			go ProcessArtifactFile(src, arguments, &artifactWaiter, artifactRecordChannel, logger, output.headers)
+		}
+	}
+	// Channels are only closed once every file is queued and fully processed
+	for _, artifactRecordChannel := range channels {
+		go helpers.CloseChannelWhenDone(artifactRecordChannel, &artifactWaiter)
 	}
 	writeWG.Wait()
 
 }
 
-func GetAppropriateHeaders(artifact string, inputFile string) ([]string, error) {
+func GetAppropriateHeaders(artifact string, src ArtifactSource) ([]string, error) {
 	// TODO - Reformat this to use a generic map of struct where each implements an appropriate interface func
 	// TODO - Replace with switch
 	headers := []string{"Time", "ClientID", "Hostname"}
@@ -786,7 +714,8 @@ func GetAppropriateHeaders(artifact string, inputFile string) ([]string, error) 
 		headers = append(headers, artifact_structs.Windows_Sys_Drivers_RunningDrivers.GetHeaders(artifact_structs.Windows_Sys_Drivers_RunningDrivers{})...)
 	} else if artifact == "Windows.Registry.UserAssist.csv" {
 		headers = append(headers, artifact_structs.Windows_Registry_UserAssist.GetHeaders(artifact_structs.Windows_Registry_UserAssist{})...)
-	} else if artifact == "Windows.Registry.Sysinternals.Eulacheck.RegistryAPI.csv" {
+	} else if artifact == "Windows.Registry.Sysinternals.Eulacheck.RegistryAPI.csv" || artifact == "Windows.Registry.Sysinternals.Eulacheck.RawRegistry.csv" {
+		// Both sources share one row shape and one parser
 		headers = append(headers, artifact_structs.Windows_Registry_Sysinternals_Eulacheck.GetHeaders(artifact_structs.Windows_Registry_Sysinternals_Eulacheck{})...)
 	} else if artifact == "Windows.Registry.RDP.Servers.csv" {
 		headers = append(headers, artifact_structs.Windows_Registry_RDP_Servers.GetHeaders(artifact_structs.Windows_Registry_RDP_Servers{})...)
@@ -1153,7 +1082,7 @@ func GetAppropriateHeaders(artifact string, inputFile string) ([]string, error) 
 	} else {
 		// Generic Header Retrieval
 		//fmt.Println(inputFile)
-		tmpHeaders, headerErr := artifact_structs.Get_Generic_Headers(false, inputFile)
+		tmpHeaders, headerErr := artifact_structs.Get_Generic_Headers(false, src.FS, src.Path)
 		if headerErr != nil {
 			return headers, headerErr
 		}
@@ -1171,31 +1100,38 @@ func main() {
 	logger := helpers.SetupLogger()
 	arguments, err := parseArgs(logger)
 	if err != nil {
-		logger.Error().Err(err)
+		logger.Error().Msg(err.Error())
 		return
 	}
 
-	velo_dir_err := ValidateVelociraptorDirectory(arguments["velodir"].(string))
-	if velo_dir_err != nil {
-		logger.Error().Msgf(velo_dir_err.Error())
+	sources, err := DiscoverSources(arguments["velodir"].(string), arguments["password"].(string), logger)
+	if err != nil {
+		logger.Error().Msg(err.Error())
 		return
 	}
-	clientArtifactPaths, velo_clients_err := ProcessAllClients(arguments)
-	if velo_clients_err != nil {
-		logger.Error().Msgf(velo_clients_err.Error())
+	if len(sources) == 0 {
+		logger.Error().Msgf("No artifact results found in: %v", arguments["velodir"])
 		return
 	}
 	clientWaiter := sync.WaitGroup{}
 	// We are either doing an artifact dump to individual CSVs (client-agnostic) or a super timeline per client - not both
 	if arguments["artifactdump"].(bool) {
 		// populate all possible artifact channels - each destination file path has it's own channel
-		SetupArtifactListenChannels(clientArtifactPaths, logger, arguments)
+		SetupArtifactListenChannels(sources, logger, arguments)
 
 	} else {
-		for _, path := range clientArtifactPaths {
-			//
+		// One timeline per client - multiple offline collections from the same host are merged into that host's timeline
+		clientOrder := make([]string, 0)
+		clientSources := make(map[string][]ArtifactSource)
+		for _, src := range sources {
+			if _, seen := clientSources[src.Client]; !seen {
+				clientOrder = append(clientOrder, src.Client)
+			}
+			clientSources[src.Client] = append(clientSources[src.Client], src)
+		}
+		for _, client := range clientOrder {
 			clientWaiter.Add(1)
-			ProcessClientArtifactPath(path, arguments, &clientWaiter, logger)
+			ProcessClientArtifactPath(client, clientSources[client], arguments, &clientWaiter, logger)
 		}
 	}
 

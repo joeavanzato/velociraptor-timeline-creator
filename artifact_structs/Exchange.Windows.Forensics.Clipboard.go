@@ -36,7 +36,7 @@ func Process_Exchange_Windows_Forensics_Clipboard(artifactName string, clientIde
 		tmp := Exchange_Windows_Forensics_Clipboard{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 
@@ -55,7 +55,7 @@ func Process_Exchange_Windows_Forensics_Clipboard(artifactName string, clientIde
 			DestinationUser:  "",
 			DestinationHost:  "",
 			SourceFile:       "",
-			MetaData:         fmt.Sprintf("Payload: %v, ClipboardPayload: %v, LastModified: %v", tmp.Payload, tmp.ClipboardPayload, tmp.LastModifiedTime, tmp.Path),
+			MetaData:         fmt.Sprintf("Payload: %v, ClipboardPayload: %v, LastModified: %v, Path: %v", tmp.Payload, tmp.ClipboardPayload, tmp.LastModifiedTime, tmp.Path),
 		}
 		outputChannel <- tmp2.StringArray()
 	}

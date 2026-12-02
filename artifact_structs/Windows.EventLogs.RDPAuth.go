@@ -39,7 +39,7 @@ func Process_Windows_EventLogs_RDPAuth(artifactName string, clientIdentifier str
 		tmp := Windows_EventLogs_RDPAuth{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

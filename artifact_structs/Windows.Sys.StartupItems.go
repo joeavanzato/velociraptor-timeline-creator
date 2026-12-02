@@ -28,7 +28,7 @@ func Process_Windows_Sys_StartupItems(artifactName string, clientIdentifier stri
 		tmp := Windows_Sys_StartupItems{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

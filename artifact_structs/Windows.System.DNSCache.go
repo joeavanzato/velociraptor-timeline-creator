@@ -7,15 +7,15 @@ import (
 )
 
 type Windows_System_DNSCache struct {
-	Name         string `json:"Name"`
-	Record       string `json:"Record"`
-	RecordType   string `json:"RecordType"`
-	_RecordType  int    `json:"_RecordType"`
-	TTL          int    `json:"TTL"`
-	QueryStatus  any    `json:"QueryStatus"`
-	_QueryStatus any    `json:"_QueryStatus"`
-	SectionType  any    `json:"SectionType"`
-	_SectionType any    `json:"_SectionType"`
+	Name           string     `json:"Name"`
+	Record         string     `json:"Record"`
+	RecordType     string     `json:"RecordType"`
+	RecordTypeRaw  FlexString `json:"_RecordType"`
+	TTL            int        `json:"TTL"`
+	QueryStatus    any        `json:"QueryStatus"`
+	QueryStatusRaw FlexString `json:"_QueryStatus"`
+	SectionType    any        `json:"SectionType"`
+	SectionTypeRaw FlexString `json:"_SectionType"`
 }
 
 func (s Windows_System_DNSCache) StringArray() []string {
@@ -32,7 +32,7 @@ func Process_Windows_System_DNSCache(artifactName string, clientIdentifier strin
 		tmp := Windows_System_DNSCache{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {

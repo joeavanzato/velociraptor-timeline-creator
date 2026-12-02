@@ -39,7 +39,7 @@ func Process_Exchange_Windows_Timeline_Prefetch_Improved(artifactName string, cl
 		tmp := Exchange_Windows_Timeline_Prefetch_Improved{}
 		err := json.Unmarshal([]byte(line), &tmp)
 		if err != nil {
-			logger.Error().Msgf(err.Error())
+			logger.Error().Msg(err.Error())
 			continue
 		}
 		if arguments["artifactdump"].(bool) {
