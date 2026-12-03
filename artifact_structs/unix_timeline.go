@@ -88,7 +88,7 @@ func parseTime(s string) time.Time {
 	if f, err := strconv.ParseFloat(s, 64); err == nil {
 		return epochTime(f)
 	}
-	for _, layout := range []string{time.RFC3339Nano, "2006-01-02 15:04:05.999999999", "2006-01-02T15:04:05.999999999", "2006-01-02 15:04:05.999999999 -0700"} {
+	for _, layout := range []string{time.RFC3339Nano, "2006-01-02 15:04:05.999999999", "2006-01-02T15:04:05.999999999", "2006-01-02 15:04:05.999999999 -0700", "01-02-2006 15:04:05"} {
 		if t, err := time.Parse(layout, s); err == nil {
 			return t
 		}
@@ -140,13 +140,22 @@ func urlHost(s string) string {
 // with times shared by several fields merged into one row ("Modified, Changed").
 func fileTimes(base vars.ShallowRecord, times ...string) []vars.ShallowRecord {
 	labels := []string{"Modified", "Accessed", "Changed", "Born"}
-	order := make([]time.Time, 0, 4)
-	merged := map[time.Time][]string{}
-	for i, s := range times {
-		if i >= len(labels) {
-			break
+	pairs := make([]string, 0, 2*len(times))
+	for i, t := range times {
+		if i < len(labels) {
+			pairs = append(pairs, labels[i], t)
 		}
-		t := parseTime(s)
+	}
+	return distinctTimes(base, pairs...)
+}
+
+// distinctTimes takes (label, timestamp) pairs and emits one copy of base per distinct valid time, merging the labels
+// of times that coincide ("Task Created, Task Last Run"). Unset or unparseable times are skipped.
+func distinctTimes(base vars.ShallowRecord, pairs ...string) []vars.ShallowRecord {
+	order := make([]time.Time, 0, len(pairs)/2)
+	merged := map[time.Time][]string{}
+	for i := 0; i+1 < len(pairs); i += 2 {
+		t := parseTime(pairs[i+1])
 		if vars.FormatTimestamp(t) == "" {
 			continue
 		}
@@ -154,7 +163,9 @@ func fileTimes(base vars.ShallowRecord, times ...string) []vars.ShallowRecord {
 		if _, seen := merged[t]; !seen {
 			order = append(order, t)
 		}
-		merged[t] = append(merged[t], labels[i])
+		if !contains(merged[t], pairs[i]) {
+			merged[t] = append(merged[t], pairs[i])
+		}
 	}
 	records := make([]vars.ShallowRecord, 0, len(order))
 	for _, t := range order {
