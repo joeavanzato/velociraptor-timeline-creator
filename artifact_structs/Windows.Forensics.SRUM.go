@@ -127,21 +127,21 @@ func Process_Windows_Forensics_SRUM_ExecutionStats(artifactName string, clientId
 }
 
 type Windows_Forensics_SRUM_NetworkUsage struct {
-	SRUMID         int       `json:"SRUMId"`
-	TimeStamp      time.Time `json:"TimeStamp"`
-	App            string    `json:"App"`
-	UserSid        string    `json:"UserSid"`
-	User           bool      `json:"User"`
-	UserID         int       `json:"UserId"`
-	BytesSent      int       `json:"BytesSent"`
-	BytesRecvd     int       `json:"BytesRecvd"`
-	InterfaceLuid  int64     `json:"InterfaceLuid"`
-	L2ProfileID    int       `json:"L2ProfileId"`
-	L2ProfileFlags int       `json:"L2ProfileFlags"`
+	SRUMID         int        `json:"SRUMId"`
+	TimeStamp      time.Time  `json:"TimeStamp"`
+	App            string     `json:"App"`
+	UserSid        string     `json:"UserSid"`
+	User           FlexString `json:"User"`
+	UserID         int        `json:"UserId"`
+	BytesSent      int        `json:"BytesSent"`
+	BytesRecvd     int        `json:"BytesRecvd"`
+	InterfaceLuid  int64      `json:"InterfaceLuid"`
+	L2ProfileID    int        `json:"L2ProfileId"`
+	L2ProfileFlags int        `json:"L2ProfileFlags"`
 }
 
 func (s Windows_Forensics_SRUM_NetworkUsage) StringArray() []string {
-	return []string{strconv.Itoa(s.SRUMID), s.TimeStamp.String(), s.App, s.UserSid, strconv.FormatBool(s.User),
+	return []string{strconv.Itoa(s.SRUMID), s.TimeStamp.String(), s.App, s.UserSid, string(s.User),
 		strconv.Itoa(s.UserID), strconv.Itoa(s.BytesSent), strconv.Itoa(s.BytesRecvd), strconv.FormatInt(s.InterfaceLuid, 10),
 		strconv.Itoa(s.L2ProfileID), strconv.Itoa(s.L2ProfileFlags)}
 }

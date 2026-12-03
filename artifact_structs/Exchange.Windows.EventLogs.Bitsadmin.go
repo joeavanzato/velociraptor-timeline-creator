@@ -5,33 +5,32 @@ import (
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/joeavanzato/velo-timeline-creator/vars"
 	"github.com/rs/zerolog"
-	"math/big"
 	"strconv"
 	"time"
 )
 
 type Exchange_Windows_EventLogs_Bitsadmin struct {
-	EventTime                         time.Time `json:"EventTime"`
-	Computer                          string    `json:"Computer"`
-	EventId                           int       `json:"EventId"`
-	UserId                            string    `json:"UserId"`
-	TransferId                        string    `json:"TransferId"`
-	Name                              string    `json:"Name"`
-	Id                                any       `json:"Id"`
-	Url                               string    `json:"Url"`
-	TLD                               string    `json:"TLD"`
-	Peer                              string    `json:"Peer"`
-	FileTime                          time.Time `json:"FileTime"`
-	FileLength                        big.Int   `json:"fileLength"`
-	BytesTotal                        big.Int   `json:"bytesTotal"`
-	BytesTransferred                  int       `json:"bytesTransferred"`
-	EventDataBytesTransferredFromPeer int       `json:"EventData.bytesTransferredFromPeer"`
+	EventTime                         time.Time  `json:"EventTime"`
+	Computer                          string     `json:"Computer"`
+	EventId                           int        `json:"EventId"`
+	UserId                            string     `json:"UserId"`
+	TransferId                        string     `json:"TransferId"`
+	Name                              string     `json:"Name"`
+	Id                                any        `json:"Id"`
+	Url                               string     `json:"Url"`
+	TLD                               string     `json:"TLD"`
+	Peer                              string     `json:"Peer"`
+	FileTime                          time.Time  `json:"FileTime"`
+	FileLength                        FlexString `json:"fileLength"`
+	BytesTotal                        FlexString `json:"bytesTotal"`
+	BytesTransferred                  int        `json:"bytesTransferred"`
+	EventDataBytesTransferredFromPeer int        `json:"EventData.bytesTransferredFromPeer"`
 }
 
 func (s Exchange_Windows_EventLogs_Bitsadmin) StringArray() []string {
 	return []string{s.EventTime.String(), s.Computer, strconv.Itoa(s.EventId), s.UserId, s.TransferId, s.Name,
-		fmt.Sprint(s.Id), s.Url, s.TLD, s.Peer, s.FileTime.String(), fmt.Sprint(s.FileLength),
-		fmt.Sprint(s.BytesTotal), strconv.Itoa(s.BytesTransferred), strconv.Itoa(s.EventDataBytesTransferredFromPeer)}
+		fmt.Sprint(s.Id), s.Url, s.TLD, s.Peer, s.FileTime.String(), string(s.FileLength),
+		string(s.BytesTotal), strconv.Itoa(s.BytesTransferred), strconv.Itoa(s.EventDataBytesTransferredFromPeer)}
 }
 
 func (s Exchange_Windows_EventLogs_Bitsadmin) GetHeaders() []string {

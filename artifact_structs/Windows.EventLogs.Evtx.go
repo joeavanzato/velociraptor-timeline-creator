@@ -5,7 +5,6 @@ import (
 	"github.com/joeavanzato/velo-timeline-creator/helpers"
 	"github.com/joeavanzato/velo-timeline-creator/vars"
 	"github.com/rs/zerolog"
-	"math/big"
 	"strconv"
 	"time"
 )
@@ -19,11 +18,11 @@ type Windows_EventLogs_Evtx struct {
 		EventID struct {
 			Value int `json:"Value"`
 		} `json:"EventID"`
-		Version     int     `json:"Version"`
-		Level       int     `json:"Level"`
-		Task        int     `json:"Task"`
-		Opcode      int     `json:"Opcode"`
-		Keywords    big.Int `json:"Keywords"`
+		Version     int        `json:"Version"`
+		Level       int        `json:"Level"`
+		Task        int        `json:"Task"`
+		Opcode      int        `json:"Opcode"`
+		Keywords    FlexString `json:"Keywords"` // number, or a hex string like "0x8000000000000000"
 		TimeCreated struct {
 			SystemTime float64 `json:"SystemTime"`
 		} `json:"TimeCreated"`
@@ -42,13 +41,13 @@ type Windows_EventLogs_Evtx struct {
 		} `json:"Security"`
 	} `json:"System"`
 	EventData struct {
-		Message1 string `json:"Message1"`
-		Message2 string `json:"Message2"`
-		Message3 string `json:"Message3"`
-		Message4 string `json:"Message4"`
-		HexInt1  int    `json:"HexInt1"`
-		HexInt2  int    `json:"HexInt2"`
-		HexInt3  int    `json:"HexInt3"`
+		Message1 string     `json:"Message1"`
+		Message2 string     `json:"Message2"`
+		Message3 string     `json:"Message3"`
+		Message4 string     `json:"Message4"`
+		HexInt1  FlexString `json:"HexInt1"`
+		HexInt2  FlexString `json:"HexInt2"`
+		HexInt3  FlexString `json:"HexInt3"`
 	} `json:"EventData"`
 	Message       string    `json:"Message"`
 	TimeCreated   time.Time `json:"TimeCreated"`
@@ -60,11 +59,11 @@ type Windows_EventLogs_Evtx struct {
 
 func (s Windows_EventLogs_Evtx) StringArray() []string {
 	return []string{s.System.Provider.Name, s.System.Provider.GUID, strconv.Itoa(s.System.EventID.Value), strconv.Itoa(s.System.Version), strconv.Itoa(s.System.Level),
-		strconv.Itoa(s.System.Task), strconv.Itoa(s.System.Opcode), fmt.Sprint(s.System.Keywords), floatString(s.System.TimeCreated.SystemTime),
+		strconv.Itoa(s.System.Task), strconv.Itoa(s.System.Opcode), string(s.System.Keywords), floatString(s.System.TimeCreated.SystemTime),
 		strconv.Itoa(s.System.EventRecordID), s.System.Correlation.ActivityID, strconv.Itoa(s.System.Execution.ProcessID),
 		strconv.Itoa(s.System.Execution.ThreadID), s.System.Channel, s.System.Computer, s.System.Security.UserID,
-		s.EventData.Message1, s.EventData.Message2, s.EventData.Message3, s.EventData.Message4, strconv.Itoa(s.EventData.HexInt1),
-		strconv.Itoa(s.EventData.HexInt2), strconv.Itoa(s.EventData.HexInt3), s.Message, s.TimeCreated.String(), s.Channel,
+		s.EventData.Message1, s.EventData.Message2, s.EventData.Message3, s.EventData.Message4, string(s.EventData.HexInt1),
+		string(s.EventData.HexInt2), string(s.EventData.HexInt3), s.Message, s.TimeCreated.String(), s.Channel,
 		strconv.Itoa(s.EventRecordID), strconv.Itoa(s.EventID), s.OSPath}
 }
 
